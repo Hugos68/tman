@@ -64,6 +64,27 @@ namespace Tman.Tests
         }
 
         [Fact]
+        public void MagnetUsesDoomsdayTintForCustomConcrete()
+        {
+            var family = DeckFamily.Of(Blocks.RoadTechStraight)!;
+            var target = SurfaceTarget.Of(Surface.Magnet, family);
+            var materials = new MergedMaterials();
+            var index = materials.IndexOf(target.Link, target.Physics, CPlugSurface.GameplayId.None, target.Look);
+            var instance = materials.ToArray()[index].MaterialUserInst!;
+            var tint = Assert.Single(instance.Csts!);
+
+            Assert.Equal(@"Stadium\Media\Material_BlockCustom\CustomConcrete", target.Link);
+            Assert.Equal(CPlugSurface.MaterialId.TechSuperMagnetic, target.Physics);
+            Assert.Equal(new[] { 3, 3, 3 }, instance.Color);
+            Assert.Equal(2, instance.TextureSizeInMeters);
+            Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingU);
+            Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingV);
+            Assert.Equal("TargetColor", tint.U01);
+            Assert.Equal("Real", tint.U02);
+            Assert.Equal(3, tint.U03);
+        }
+
+        [Fact]
         public void IceIsTheBobsleighDeckOnRoadsAndTheIcePlatformOnPlatformsAndOpenRoads()
         {
             Assert.Equal(@"Stadium\Media\Material\RoadIce", SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.RoadTechStraight)!).Link);

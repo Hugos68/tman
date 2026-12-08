@@ -52,7 +52,9 @@ namespace Tman.Core.Surfaces.Building
                     var border = DeckFamily.IsOpenBorder(links[slot]);
                     var link = deck || overlay is not null ? target.Link : border ? OpenBorder(target) : dressing.Dress(links[slot]);
                     var (physics, gameplay) = strip ? (target.Physics, dressing.StripGameplay(links[slot])) : gameMaterials.SurfaceOf(link);
-                    materialMap[slot] = deck || overlay is not null || border ? merged.IndexOf(link, target.Physics, gameplay) : merged.IndexOf(link, physics, gameplay);
+                    materialMap[slot] = deck || overlay is not null ? merged.IndexOf(link, target.Physics, gameplay, target.Look)
+                        : border ? merged.IndexOf(link, target.Physics, gameplay, link == target.Link ? target.Look : null)
+                        : merged.IndexOf(link, physics, gameplay);
                     if (overlay is not null && dressing.OverlayTwin(overlay) is { } twin)
                     {
                         overlayMap[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
