@@ -35,6 +35,7 @@ namespace Tman.Core.Surfaces.Building
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
             var surfaceSlots = 0;
+            var modelerLookVisuals = new HashSet<int>();
             var lodDistances = LodLevels.Merge(parts.Select(part => geometry.Solid(part).LodMaxDistAtFov90 ?? []));
 
             foreach (var part in parts)
@@ -44,6 +45,7 @@ namespace Tman.Core.Surfaces.Building
                 var links = geometry.MaterialLinks(part, partSolid, partShape);
                 var materialMap = new int[links.Length];
                 var overlayMap = new int?[links.Length];
+                var partModelerLookSlots = new bool[links.Length];
                 for (var slot = 0; slot < links.Length; slot++)
                 {
                     var deck = family.IsDeck(links[slot]);
@@ -53,8 +55,10 @@ namespace Tman.Core.Surfaces.Building
                     var link = deck || overlay is not null ? target.Link : border ? OpenBorder(target) : dressing.Dress(links[slot]);
                     var (physics, gameplay) = strip ? (target.Physics, dressing.StripGameplay(links[slot])) : gameMaterials.SurfaceOf(link);
                     materialMap[slot] = deck || overlay is not null ? merged.IndexOf(link, target.Physics, gameplay, target.Look)
-                        : border ? merged.IndexOf(link, target.Physics, gameplay, link == target.Link ? target.Look : null)
+                        : border ? merged.IndexOf(link, target.Physics, gameplay, string.Equals(link, target.Link, StringComparison.OrdinalIgnoreCase) ? target.Look : null)
                         : merged.IndexOf(link, physics, gameplay);
+                    partModelerLookSlots[slot] = target.Look is not null &&
+                        (deck || overlay is not null || border && string.Equals(link, target.Link, StringComparison.OrdinalIgnoreCase));
                     if (overlay is not null && dressing.OverlayTwin(overlay) is { } twin)
                     {
                         overlayMap[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
@@ -72,6 +76,10 @@ namespace Tman.Core.Surfaces.Building
                 foreach (var geom in partSolid.ShadedGeoms ?? [])
                 {
                     var lodMask = LodLevels.Remap(geom.LodMask, partSolid.LodMaxDistAtFov90 ?? [], lodDistances);
+                    if (partModelerLookSlots[geom.MaterialIndex])
+                    {
+                        modelerLookVisuals.Add(geom.VisualIndex + visualBase);
+                    }
                     geoms.Add(new CPlugSolid2Model.ShadedGeom
                     {
                         VisualIndex = geom.VisualIndex + visualBase,
@@ -116,7 +124,16 @@ namespace Tman.Core.Surfaces.Building
                     });
                 }
             }
+            if (target.Look is { } look && modelerLookVisuals.Count > 0)
+            {
+                ModelerUvs.Project(modelerLookVisuals.Select(index => visuals[index]), visuals, look);
+            }
             Finish(solid, parts, visuals, islands, geoms, merged, lodDistances, vertices);
+            if (target.Look is not null)
+            {
+                // Prevent per-block baked-light variation on the modeler material.
+                solid.PreLightGenerator = null;
+            }
             mesh.Vertices = [.. vertices];
             mesh.Triangles = [.. triangles];
             shape.Materials = [];
