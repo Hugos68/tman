@@ -11,17 +11,25 @@ namespace Tman.Core.Surfaces.Building
 
         private const float TextureSizeInMeters = 1;
 
+        private const string TintConstant = "TargetColor";
+
+        private const string RealConstant = "Real";
+
+        private const int TintChannels = 3;
+
         private readonly List<CPlugSolid2Model.Material> materials = [];
 
-        private readonly Dictionary<(string Link, CPlugSurface.MaterialId Physics, CPlugSurface.GameplayId Gameplay), int> indices = [];
+        private readonly Dictionary<(string Link, CPlugSurface.MaterialId Physics, CPlugSurface.GameplayId Gameplay, ModelerLook? Look), int> indices = [];
 
-        public int IndexOf(string link, CPlugSurface.MaterialId physics, CPlugSurface.GameplayId gameplay)
+        public int IndexOf(string link, CPlugSurface.MaterialId physics, CPlugSurface.GameplayId gameplay) => IndexOf(link, physics, gameplay, null);
+
+        public int IndexOf(string link, CPlugSurface.MaterialId physics, CPlugSurface.GameplayId gameplay, ModelerLook? look)
         {
-            var key = (link, physics, gameplay);
+            var key = (link, physics, gameplay, look);
             if (!indices.TryGetValue(key, out var index))
             {
                 index = materials.Count;
-                materials.Add(UserMaterial(link, physics, gameplay));
+                materials.Add(UserMaterial(link, physics, gameplay, look));
                 indices[key] = index;
             }
             return index;
@@ -29,7 +37,7 @@ namespace Tman.Core.Surfaces.Building
 
         public CPlugSolid2Model.Material[] ToArray() => [.. materials];
 
-        private static CPlugSolid2Model.Material UserMaterial(string link, CPlugSurface.MaterialId physics, CPlugSurface.GameplayId gameplay)
+        private static CPlugSolid2Model.Material UserMaterial(string link, CPlugSurface.MaterialId physics, CPlugSurface.GameplayId gameplay, ModelerLook? look)
         {
             var instance = new CPlugMaterialUserInst();
             instance.CreateChunk<CPlugMaterialUserInst.Chunk090FD000>().Version = UserInstanceVersion;
@@ -42,9 +50,20 @@ namespace Tman.Core.Surfaces.Building
             instance.Link = link;
             instance.SurfacePhysicId = physics;
             instance.SurfaceGameplayId = gameplay;
-            instance.TextureSizeInMeters = TextureSizeInMeters;
-            instance.Csts = [];
-            instance.Color = [];
+            if (look is null)
+            {
+                instance.TextureSizeInMeters = TextureSizeInMeters;
+                instance.Csts = [];
+                instance.Color = [];
+            }
+            else
+            {
+                instance.TextureSizeInMeters = look.TextureSizeInMeters;
+                instance.TilingU = look.Tiling;
+                instance.TilingV = look.Tiling;
+                instance.Csts = [new CPlugMaterialUserInst.Cst { U01 = TintConstant, U02 = RealConstant, U03 = TintChannels }];
+                instance.Color = look.Color;
+            }
             instance.UvAnims = [];
             instance.UserTextures = [];
             instance.HidingGroup = "";

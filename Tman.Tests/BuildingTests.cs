@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using GBX.NET;
 using GBX.NET.Engines.Plug;
 using Tman.Core.Catalog;
 using Tman.Core.Surfaces;
@@ -61,6 +63,77 @@ namespace Tman.Tests
             Assert.Equal(CPlugSurface.MaterialId.Plastic, SurfaceTarget.Of(Surface.Plastic, road).Physics);
             Assert.Equal(CPlugSurface.MaterialId.Green, SurfaceTarget.Of(Surface.Grass, platform).Physics);
             Assert.Equal(@"Stadium\Media\Material\PlatformTech", SurfaceTarget.Of(Surface.Road, road).Link);
+        }
+
+        [Fact]
+        public void MagnetUsesDoomsdayTintForCustomConcrete()
+        {
+            var family = DeckFamily.Of(Blocks.RoadTechStraight)!;
+            var target = SurfaceTarget.Of(Surface.Magnet, family);
+            var materials = new MergedMaterials();
+            var index = materials.IndexOf(target.Link, target.Physics, CPlugSurface.GameplayId.None, target.Look);
+            var instance = materials.ToArray()[index].MaterialUserInst!;
+            var tint = Assert.Single(instance.Csts!);
+
+            Assert.Equal(@"Stadium\Media\Material_BlockCustom\CustomConcrete", target.Link);
+            Assert.Equal(CPlugSurface.MaterialId.TechSuperMagnetic, target.Physics);
+            Assert.Equal(new[] { 3, 3, 3 }, instance.Color);
+            Assert.Equal(2, instance.TextureSizeInMeters);
+            Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingU);
+            Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingV);
+            Assert.Equal("TargetColor", tint.U01);
+            Assert.Equal("Real", tint.U02);
+            Assert.Equal(3, tint.U03);
+        }
+
+        [Fact]
+        public void ModelerTextureProjectionUsesWholeBlockBoundsAndPreservesOtherUvs()
+        {
+            var look = new ModelerLook(
+                3,
+                3,
+                3,
+                2,
+                CPlugMaterialUserInst.ETexAddress.Clamp,
+                new Vec2(0.2f, 0.8f),
+                new Vec2(0.4f, -0.6f));
+            var deckLightmapUvs = new[] { new Vec2(0.1f, 0.2f), new Vec2(0.3f, 0.4f) };
+            var deck = new CPlugVisualIndexed
+            {
+                VertexStreams =
+                [
+                    new CPlugVertexStream
+                    {
+                        Positions = [new Vec3(2, 0, 2), new Vec3(8, 0, 8)],
+                        UVs = new SortedDictionary<int, Vec2[]>
+                        {
+                            [0] = [new Vec2(0, 0), new Vec2(1, 1)],
+                            [1] = deckLightmapUvs
+                        }
+                    }
+                ]
+            };
+            var blockBounds = new CPlugVisualIndexed
+            {
+                VertexStreams =
+                [
+                    new CPlugVertexStream
+                    {
+                        Positions = [new Vec3(0, 0, 0), new Vec3(10, 0, 10)],
+                        UVs = new SortedDictionary<int, Vec2[]> { [0] = [new Vec2(0.5f, 0.5f), new Vec2(0.5f, 0.5f)] }
+                    }
+                ]
+            };
+
+            ModelerUvs.Project([deck], [deck, blockBounds], look);
+
+            var projectedUvs = deck.VertexStreams![0].UVs![0];
+            Assert.Equal(0.28f, projectedUvs[0].X, 5);
+            Assert.Equal(0.68f, projectedUvs[0].Y, 5);
+            Assert.Equal(0.52f, projectedUvs[1].X, 5);
+            Assert.Equal(0.32f, projectedUvs[1].Y, 5);
+            Assert.Equal(deckLightmapUvs, deck.VertexStreams[0].UVs[1]);
+            Assert.Equal(new[] { new Vec2(0.5f, 0.5f), new Vec2(0.5f, 0.5f) }, blockBounds.VertexStreams![0].UVs![0]);
         }
 
         [Fact]

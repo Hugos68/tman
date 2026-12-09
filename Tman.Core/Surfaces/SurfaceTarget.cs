@@ -3,16 +3,20 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces
 {
-    internal sealed record SurfaceTarget(string Link, CPlugSurface.MaterialId Physics)
+    internal sealed record SurfaceTarget(string Link, CPlugSurface.MaterialId Physics, ModelerLook? Look)
     {
         private const string Materials = @"Stadium\Media\Material\";
+        private const string CustomMaterials = @"Stadium\Media\Material_BlockCustom\";
 
         private const string Modifiers = @"Stadium\Media\Modifier\";
 
-        private sealed record Looks(string Road, string Platform, CPlugSurface.MaterialId Physics)
+        private sealed record Looks(string Road, string Platform, CPlugSurface.MaterialId Physics, ModelerLook? Look)
         {
-            public Looks(string both, CPlugSurface.MaterialId physics) : this(both, both, physics) { }
+            public Looks(string both, CPlugSurface.MaterialId physics) : this(both, both, physics, null) { }
 
+            public Looks(string road, string platform, CPlugSurface.MaterialId physics) : this(road, platform, physics, null) { }
+
+            public Looks(string both, CPlugSurface.MaterialId physics, ModelerLook look) : this(both, both, physics, look) { }
         }
 
         private static readonly Dictionary<Surface, Looks> BySurface = new()
@@ -24,13 +28,13 @@ namespace Tman.Core.Surfaces
             [Surface.Plastic] = new(Modifiers + @"PlatformPlastic\PlatformTech", CPlugSurface.MaterialId.Plastic),
             [Surface.Wood] = new(Materials + "ThemeSnowRoad", CPlugSurface.MaterialId.Wood),
             [Surface.Metal] = new(Materials + "Structure", CPlugSurface.MaterialId.Metal),
-            [Surface.Magnet] = new(Materials + "TrackWallClips", CPlugSurface.MaterialId.TechSuperMagnetic)
+            [Surface.Magnet] = new(CustomMaterials + "CustomConcrete", CPlugSurface.MaterialId.TechSuperMagnetic, ModelerLook.Doomsday)
         };
 
         public static SurfaceTarget Of(Surface surface, DeckFamily family)
         {
             var looks = BySurface[surface];
-            return new SurfaceTarget(family.IsPlatform ? looks.Platform : looks.Road, looks.Physics);
+            return new SurfaceTarget(family.IsPlatform ? looks.Platform : looks.Road, looks.Physics, looks.Look);
         }
     }
 }
