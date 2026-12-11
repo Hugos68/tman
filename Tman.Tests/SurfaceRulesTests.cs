@@ -56,6 +56,16 @@ namespace Tman.Tests
             Assert.Null(DeckFamily.Of(Blocks.DecoWallBasePillar));
         }
 
+        [Fact]
+        public void MixedRoadTransitionsAreRebuiltForRoad()
+        {
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechToRoadBump, Surface.Road));
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechToRoadDirt, Surface.Road));
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechToRoadIce, Surface.Road));
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechToThemeSnowRoad, Surface.Road));
+            Assert.Null(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechStart, Surface.Road));
+        }
+
         [Theory]
         [InlineData(true, 0, 0)]
         [InlineData(true, 1, 1000)]

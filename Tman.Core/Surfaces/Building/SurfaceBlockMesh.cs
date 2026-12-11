@@ -59,9 +59,9 @@ namespace Tman.Core.Surfaces.Building
                         : merged.IndexOf(link, physics, gameplay);
                     partModelerLookSlots[slot] = target.Look is not null &&
                         (deck || overlay is not null || border && string.Equals(link, target.Link, StringComparison.OrdinalIgnoreCase));
-                    if (overlay is not null && dressing.OverlayTwin(overlay) is { } twin)
+                    if (overlay is not null && dressing.OverlayTwin(overlay, target.PlatformDecals) is { } twin)
                     {
-                        overlayMap[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
+                        overlayMap[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None, target.DecalLook);
                     }
                 }
                 var visualBase = visuals.Count;
