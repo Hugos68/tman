@@ -34,6 +34,10 @@ namespace Tman.Core.Surfaces
 
         public static readonly IReadOnlyList<DeckFamily> All =
         [
+            new("RoadTechToRoadBump", Decks(RoadTech, RoadBump), null),
+            new("RoadTechToRoadDirt", Decks(RoadTech, RoadDirt), null),
+            new("RoadTechToRoadIce", Decks(RoadTech, RoadIce), null),
+            new("RoadTechToThemeSnowRoad", Decks(RoadTech, SnowRoad, SnowRoadBorder), null),
             new("RoadTech", Decks(RoadTech, SnowRoad, SnowRoadBorder), Surface.Road),
             new("RoadDirt", Decks(RoadDirt), Surface.Dirt),
             new("RoadIce", Decks(RoadIce), Surface.Ice),
