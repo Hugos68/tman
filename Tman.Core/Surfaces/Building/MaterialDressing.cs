@@ -56,18 +56,11 @@ namespace Tman.Core.Surfaces.Building
             return result;
         }
 
-        public string? OverlayTwin(string plain, bool preferPlatform = false)
+        public string? OverlayTwin(string plain)
         {
             var name = PakPath.Name(plain);
             var painted = name.StartsWith(Decal, StringComparison.Ordinal) ? Decal + Paint + name[Decal.Length..] : Paint + name;
-            var platform = name.StartsWith(Decal + "Platform", StringComparison.Ordinal)
-                ? name
-                : name.StartsWith(Decal, StringComparison.Ordinal) ? Decal + "Platform" + name[Decal.Length..] : "Platform" + name;
-            var folder = PakPath.Folder(plain);
-            var candidates = preferPlatform
-                ? new[] { PakPath.Join(folder, platform), PakPath.Join(folder, painted), plain }
-                : new[] { PakPath.Join(folder, painted), plain };
-            return candidates.FirstOrDefault(materials.Exists);
+            return new[] { plain, PakPath.Join(PakPath.Folder(plain), painted) }.FirstOrDefault(materials.Exists);
         }
 
         public CPlugSurface.GameplayId StripGameplay(string collisionLink)

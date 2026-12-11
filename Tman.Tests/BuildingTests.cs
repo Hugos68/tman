@@ -4,7 +4,6 @@ using GBX.NET.Engines.Plug;
 using Tman.Core.Catalog;
 using Tman.Core.Surfaces;
 using Tman.Core.Surfaces.Building;
-using Tman.Paks;
 using Xunit;
 
 namespace Tman.Tests
@@ -85,28 +84,6 @@ namespace Tman.Tests
             Assert.Equal("TargetColor", tint.U01);
             Assert.Equal("Real", tint.U02);
             Assert.Equal(3, tint.U03);
-
-            Assert.True(target.PlatformDecals);
-            var decalIndex = materials.IndexOf("DecalPlatform", CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None, target.DecalLook);
-            Assert.Equal(new[] { 255, 255, 255 }, materials.ToArray()[decalIndex].MaterialUserInst!.Color);
-        }
-
-        [Fact]
-        public void PaintableDecalMaterialIsPreferredToItsPlainOverlayMaterial()
-        {
-            const string plain = @"Stadium\Media\Material\DecalRoadTech";
-            const string painted = @"Stadium\Media\Material\DecalPaintRoadTech";
-            const string platform = @"Stadium\Media\Material\DecalPlatformRoadTech";
-            var paks = new AvailableMaterials(plain + GameMaterials.Extension, painted + GameMaterials.Extension, platform + GameMaterials.Extension);
-            var gameMaterials = new GameMaterials(paks);
-            var dressing = new MaterialDressing(paks, gameMaterials, Collections.Stadium, []);
-
-            Assert.Equal(painted, dressing.OverlayTwin(plain));
-            Assert.Equal(platform, dressing.OverlayTwin(plain, preferPlatform: true));
-
-            var plainOnlyPaks = new AvailableMaterials(plain + GameMaterials.Extension);
-            var plainOnly = new MaterialDressing(plainOnlyPaks, new GameMaterials(plainOnlyPaks), Collections.Stadium, []);
-            Assert.Equal(plain, plainOnly.OverlayTwin(plain));
         }
 
         [Fact]
@@ -157,21 +134,6 @@ namespace Tman.Tests
             Assert.Equal(0.32f, projectedUvs[1].Y, 5);
             Assert.Equal(deckLightmapUvs, deck.VertexStreams[0].UVs[1]);
             Assert.Equal(new[] { new Vec2(0.5f, 0.5f), new Vec2(0.5f, 0.5f) }, blockBounds.VertexStreams![0].UVs![0]);
-        }
-
-        private sealed class AvailableMaterials(params string[] links) : IPakStore
-        {
-            private readonly HashSet<string> links = new(links, System.StringComparer.OrdinalIgnoreCase);
-
-            public string Directory => "";
-
-            public IEnumerable<string> Entries => [];
-
-            public string? Resolve(string logical) => links.Contains(logical) ? logical : null;
-
-            public Gbx? Open(string logical) => null;
-
-            public byte[]? ReadDecompressed(string logical) => null;
         }
 
         [Fact]

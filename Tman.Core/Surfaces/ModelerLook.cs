@@ -15,15 +15,6 @@ namespace Tman.Core.Surfaces
             new Vec2(0.5f, 0.73955572f),
             Vec2.Zero);
 
-        public static readonly ModelerLook WhiteDecal = new(
-            255,
-            255,
-            255,
-            1,
-            CPlugMaterialUserInst.ETexAddress.Wrap,
-            Vec2.Zero,
-            Vec2.Zero);
-
         public int[] Color => [Red, Green, Blue];
     }
 }
