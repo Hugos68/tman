@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using GBX.NET;
 
 namespace Tman.Core.Surfaces
 {
-    internal sealed record Surface(string Name, string PlatformFamily)
+    internal sealed record Surface(string Name, string PlatformFamily, DifficultyColor? Color = null)
     {
         public static readonly Surface Road = new("Road", "Tech");
 
@@ -18,7 +19,7 @@ namespace Tman.Core.Surfaces
 
         public static readonly Surface Metal = new("Metal", "Metal");
 
-        public static readonly Surface Magnet = new("Magnet", "Magnet");
+        public static readonly Surface Magnet = new("Magnet", "Magnet", DifficultyColor.Black);
 
         public static readonly Surface Invisible = new("Invisible", "Invisible");
 

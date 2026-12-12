@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using GBX.NET;
 using Microsoft.Extensions.DependencyInjection;
 using Tman.Core.Alterations;
 using Tman.Core.Maps.Placements;
@@ -64,6 +65,28 @@ namespace Tman.Tests
             var renamed = map.Placements.OnlyBlocks().Count(placement => placement.Id.EndsWith("_CustomBlock", StringComparison.Ordinal));
             Assert.Equal(blocks.Requested.Count, renamed);
             Assert.Equal(files.Select(file => file.EmbeddedEntry).Order().ToList(), map.EmbeddedFiles.Where(entry => entry.StartsWith("Blocks/tman/", StringComparison.Ordinal)).Order().ToList());
+        }
+
+        [Theory]
+        [InlineData("Magnet", DifficultyColor.Black)]
+        [InlineData("Wood", DifficultyColor.Red)]
+        public void SurfacePaletteIsAppliedOnlyWhenConfigured(string alterationName, DifficultyColor expected)
+        {
+            var blocks = new FixedSurfaceBlocks();
+            using var services = TestServices.Build(services => services.AddSingleton<ISurfaceBlocks>(blocks));
+            var map = TestServices.LoadTestMap();
+            foreach (var placement in map.Placements.OnlyBlocks())
+            {
+                placement.Block!.Color = DifficultyColor.Red;
+            }
+
+            services.GetRequiredService<AlterationPipeline>().Apply(alterationName, map);
+
+            var replacements = map.Placements.OnlyBlocks()
+                .Where(placement => placement.Id.EndsWith("_CustomBlock", StringComparison.Ordinal))
+                .ToList();
+            Assert.NotEmpty(replacements);
+            Assert.All(replacements, placement => Assert.Equal(expected, placement.Block!.Color));
         }
 
         [Fact]
