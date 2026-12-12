@@ -385,7 +385,7 @@ namespace Tman.Core.Surfaces.Building
         private CPlugStaticObjectModel Merge(SurfaceBlockFile file, List<PrefabParts.Part> parts, string infoPath, CGameCtnBlockInfo info, int ancestor)
         {
             var family = DeckFamily.Of(file.Block.Archetype) ?? throw new InvalidOperationException($"{file.Block.Archetype.Id} is not a road kind");
-            return mesh.Merge(parts, family, SurfaceTarget.Of(file.Block.Surface, family), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
+            return mesh.Merge(parts, family, file.AdditionalVariant, SurfaceTarget.Of(file.Block.Surface, family), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
         }
 
         private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model)

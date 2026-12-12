@@ -10,6 +10,16 @@ namespace Tman.Core.Surfaces
     {
         private const string Materials = @"Stadium\Media\Material\";
 
+        private const string StructureBeam = "Structure";
+
+        private const string StructureMaterial = Materials + "Structure";
+
+        private const string StructureClipMaterial = Materials + "TechnicsTrims";
+
+        private const string StructureBeamPrefabPath = @"\Media\Prefab\Structure\Support";
+
+        private const int StructureClipVariant = 1;
+
         private const string RoadTech = Materials + "RoadTech";
 
         private const string RoadDirt = Materials + "RoadDirt";
@@ -34,6 +44,7 @@ namespace Tman.Core.Surfaces
 
         public static readonly IReadOnlyList<DeckFamily> All =
         [
+            new(StructureBeam, Decks(StructureMaterial), null),
             new("RoadTechToRoadBump", Decks(RoadTech, RoadBump), null),
             new("RoadTechToRoadDirt", Decks(RoadTech, RoadDirt), null),
             new("RoadTechToRoadIce", Decks(RoadTech, RoadIce), null),
@@ -66,11 +77,17 @@ namespace Tman.Core.Surfaces
 
         public bool IsDeck(string link) => DeckMaterials.Contains(link) || AllDeckMaterials.Value.Contains(link);
 
+        public bool IsDeck(string link, int additionalVariant, string? sourcePath = null) =>
+            IsDeck(link) ||
+            Prefix == StructureBeam &&
+            string.Equals(link, StructureClipMaterial, StringComparison.OrdinalIgnoreCase) &&
+            (additionalVariant == StructureClipVariant || sourcePath?.Contains(StructureBeamPrefabPath, StringComparison.OrdinalIgnoreCase) == true);
+
         public static bool IsOpenBorder(string link) => string.Equals(link, OpenBorders, StringComparison.OrdinalIgnoreCase);
 
         public static string OpenBorderOf(string deck) => PakPath.Join(PakPath.Folder(deck), PakPath.Name(OpenBorders));
 
-        private static readonly Lazy<IReadOnlySet<string>> AllDeckMaterials = new(() => Decks([.. All.SelectMany(family => family.DeckMaterials)]));
+        private static readonly Lazy<IReadOnlySet<string>> AllDeckMaterials = new(() => Decks([.. All.Where(family => family.Prefix != StructureBeam).SelectMany(family => family.DeckMaterials)]));
 
         public string? DeckOverlay(string link)
         {

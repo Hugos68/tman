@@ -57,6 +57,28 @@ namespace Tman.Tests
         }
 
         [Fact]
+        public void StructureBeamBlocksConvertOnlyTheirPlasticMaterial()
+        {
+            var beam = Blocks.StructureSupportCross;
+            var family = DeckFamily.Of(beam);
+
+            Assert.NotNull(family);
+            Assert.Null(DeckFamily.Of(Blocks.StadiumStructurePillar));
+            Assert.Null(DeckFamily.Of(Blocks.StadiumStructurePillarToFlatACB));
+            Assert.Null(DeckFamily.Of(Blocks.StructurePillar));
+            Assert.True(family!.IsDeck(@"Stadium\Media\Material\Structure", 0));
+            Assert.False(family.IsDeck(@"Stadium\Media\Material\TechnicsTrims", 0));
+            Assert.True(family.IsDeck(@"Stadium\Media\Material\TechnicsTrims", 1));
+            Assert.True(family.IsDeck(@"Stadium\Media\Material\TechnicsTrims", 0, @"Stadium\Media\Prefab\Structure\SupportCross_Air.Prefab.Gbx"));
+            Assert.False(family.IsDeck(@"Stadium\Media\Material\TechnicsTrims", 0, @"Stadium\Media\Prefab\TreeGen\StructureSupportTriangularBeam.Prefab.Gbx"));
+            Assert.False(family.IsDeck(@"Stadium\Media\Material\TechnicsTrims", 0, @"Stadium\Media\Prefab\Structure\Pillar_FCTSimple.Prefab.Gbx"));
+            Assert.False(family.IsDeck(@"Stadium\Media\Material\Pylon", 1));
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(beam, Surface.Magnet));
+            Assert.NotNull(SurfaceRules.SurfaceBlockOf(beam, Surface.Plastic));
+            Assert.Null(DeckFamily.Of(Blocks.StageStructureCross));
+        }
+
+        [Fact]
         public void MixedRoadTransitionsAreRebuiltForRoad()
         {
             Assert.NotNull(SurfaceRules.SurfaceBlockOf(Blocks.RoadTechToRoadBump, Surface.Road));

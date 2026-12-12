@@ -17,7 +17,7 @@ namespace Tman.Core.Surfaces.Building
 
         private const int NearestLod = 1;
 
-        public CPlugStaticObjectModel Merge(IReadOnlyList<PrefabParts.Part> parts, DeckFamily family, SurfaceTarget target, MaterialDressing dressing)
+        public CPlugStaticObjectModel Merge(IReadOnlyList<PrefabParts.Part> parts, DeckFamily family, int additionalVariant, SurfaceTarget target, MaterialDressing dressing)
         {
             var collidable = parts.First(part => geometry.CollisionMesh(part) is not null);
             var model = (CPlugStaticObjectModel)collidable.Model.DeepClone();
@@ -48,7 +48,7 @@ namespace Tman.Core.Surfaces.Building
                 var partModelerLookSlots = new bool[links.Length];
                 for (var slot = 0; slot < links.Length; slot++)
                 {
-                    var deck = family.IsDeck(links[slot]);
+                    var deck = IsDeck(family, links[slot], additionalVariant, part.OwnerPath);
                     var overlay = family.DeckOverlay(links[slot]);
                     var strip = GameMaterials.IsGameplayCollision(links[slot]);
                     var border = DeckFamily.IsOpenBorder(links[slot]);
@@ -107,7 +107,7 @@ namespace Tman.Core.Surfaces.Building
                 {
                     continue;
                 }
-                var slots = ShapeSlots(part, partShape!, family, target, dressing);
+                var slots = ShapeSlots(part, partShape!, family, additionalVariant, target, dressing);
                 var vertexBase = vertices.Count;
                 var surfaceBase = surfaceSlots;
                 surfaceSlots += slots.Length;
@@ -372,6 +372,8 @@ namespace Tman.Core.Surfaces.Building
         private DressedSlot[] DressedSlots(PrefabParts.Part part, CPlugSurface shape, MaterialDressing dressing) =>
             [.. shape.Materials!.Select(material => material.MaterialFile is { } file ? Slot(geometry.Link(part, file.FilePath), dressing) : new DressedSlot(null, null))];
 
+        private static bool IsDeck(DeckFamily family, string link, int additionalVariant, string sourcePath) => family.IsDeck(link, additionalVariant, sourcePath);
+
         private DressedSlot Slot(string link, MaterialDressing dressing)
         {
             if (GameMaterials.IsGameplayCollision(link))
@@ -389,14 +391,14 @@ namespace Tman.Core.Surfaces.Building
 
         private sealed record DressedSlot(CPlugSurface.MaterialId? Physics, CPlugSurface.GameplayId? Gameplay);
 
-        private SlotTreatment[] ShapeSlots(PrefabParts.Part part, CPlugSurface shape, DeckFamily family, SurfaceTarget target, MaterialDressing dressing) =>
+        private SlotTreatment[] ShapeSlots(PrefabParts.Part part, CPlugSurface shape, DeckFamily family, int additionalVariant, SurfaceTarget target, MaterialDressing dressing) =>
             [.. shape.Materials!.Select(material =>
             {
                 if (material.MaterialFile is { } file)
                 {
                     var link = geometry.Link(part, file.FilePath);
                     return GameMaterials.IsGameplayCollision(link) ? new SlotTreatment(true, target.Physics, dressing.StripGameplay(link))
-                        : family.IsDeck(link) || family.DeckOverlay(link) is not null || DeckFamily.IsOpenBorder(link) ? new SlotTreatment(true, target.Physics, null)
+                        : IsDeck(family, link, additionalVariant, part.OwnerPath) || family.DeckOverlay(link) is not null || DeckFamily.IsOpenBorder(link) ? new SlotTreatment(true, target.Physics, null)
                         : new SlotTreatment(false, gameMaterials.PhysicsOf(dressing.Dress(link)), null);
                 }
                 return new SlotTreatment(false, material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt, null);
