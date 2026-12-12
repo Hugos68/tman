@@ -19,7 +19,7 @@ namespace Tman.Core.Surfaces
 
         public static readonly Surface Metal = new("Metal", "Metal");
 
-        public static readonly Surface Magnet = new("Magnet", "Magnet", DifficultyColor.Black);
+        public static readonly Surface Magnet = new("Magnet", "Magnet", DifficultyColor.Default);
 
         public static readonly Surface Invisible = new("Invisible", "Invisible");
 
