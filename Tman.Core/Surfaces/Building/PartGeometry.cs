@@ -9,11 +9,11 @@ namespace Tman.Core.Surfaces.Building
     internal sealed class PartGeometry(IPakStore paks, GameMaterials materials)
     {
         public CPlugSolid2Model Solid(PrefabParts.Part part) =>
-            part.Model.Mesh ?? (part.Model.MeshFile is { } file ? Referenced(part, file.FilePath) as CPlugSolid2Model : null)
+            part.Model.Mesh ?? (part.Model.References.Mesh.File is { } file ? Referenced(part, file.FilePath) as CPlugSolid2Model : null)
             ?? throw new InvalidOperationException($"{part.OwnerPath} has a static object without a mesh");
 
         public CPlugSurface? Shape(PrefabParts.Part part) =>
-            part.Model.Shape ?? (part.Model.ShapeFile is { } file ? Referenced(part, file.FilePath) as CPlugSurface : null);
+            part.Model.Shape ?? (part.Model.References.Shape.File is { } file ? Referenced(part, file.FilePath) as CPlugSurface : null);
 
         public CPlugSurface.Mesh? CollisionMesh(PrefabParts.Part part) => Shape(part)?.Surf as CPlugSurface.Mesh;
 
@@ -21,7 +21,7 @@ namespace Tman.Core.Surfaces.Building
         {
             if (solid.Materials is { } externals)
             {
-                return [.. externals.Select((material, index) => material.File is { } file ? Link(part, file.FilePath) : ShapeLink(part, shape, index))];
+                return [.. externals.Select((_, index) => solid.References.Materials![index].File is { } file ? Link(part, file.FilePath) : ShapeLink(part, shape, index))];
             }
             return [.. (solid.MaterialIds ?? []).Select(id => $"{solid.MaterialsFolderName}{id}")];
         }
@@ -29,7 +29,7 @@ namespace Tman.Core.Surfaces.Building
         public string Link(PrefabParts.Part part, string filePath) => materials.Link(part.OwnerPath, part.Owner, filePath);
 
         private string ShapeLink(PrefabParts.Part part, CPlugSurface? shape, int index) =>
-            shape?.Materials?.ElementAtOrDefault(index)?.MaterialFile is { } file
+            shape?.Materials?.ElementAtOrDefault(index)?.References.Material.File is { } file
                 ? Link(part, file.FilePath)
                 : throw new InvalidOperationException($"Material {index} of {part.OwnerPath} has no file");
 

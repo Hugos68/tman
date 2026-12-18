@@ -44,7 +44,7 @@ namespace Tman.Core.Surfaces.Building
             instance.CreateChunk<CPlugMaterialUserInst.Chunk090FD001>().Version = UserInstanceTilingVersion;
             instance.CreateChunk<CPlugMaterialUserInst.Chunk090FD002>();
             instance.IsUsingGameMaterial = true;
-            instance.MaterialName = "";
+            instance.Name = "";
             instance.Model = "";
             instance.BaseTexture = "";
             instance.Link = link;
@@ -54,15 +54,15 @@ namespace Tman.Core.Surfaces.Building
             {
                 instance.TextureSizeInMeters = TextureSizeInMeters;
                 instance.Csts = [];
-                instance.Color = [];
+                instance.CstValues = [];
             }
             else
             {
                 instance.TextureSizeInMeters = look.TextureSizeInMeters;
                 instance.TilingU = look.Tiling;
                 instance.TilingV = look.Tiling;
-                instance.Csts = [new CPlugMaterialUserInst.Cst { U01 = TintConstant, U02 = RealConstant, U03 = TintChannels }];
-                instance.Color = look.Color;
+                instance.Csts = [new CPlugMaterialUserInst.Cst { Name = TintConstant, Type = RealConstant, ValueCount = TintChannels }];
+                instance.CstValues = look.Color;
             }
             instance.UvAnims = [];
             instance.UserTextures = [];

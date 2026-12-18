@@ -73,19 +73,19 @@ namespace Tman.Generator
                 case CPlugPrefab prefab:
                     foreach (var ent in prefab.Ents)
                     {
-                        Slot(ent.Model, ent.ModelFile, owner, at.Compose(Xform.FromQuat(ent.Rotation, ent.Position)));
+                        Slot(ent.Model, ent.References.Model.File, owner, at.Compose(Xform.FromQuat(ent.Rotation, ent.Position)));
                     }
                     break;
                 case CPlugStaticObjectModel s:
-                    Slot(s.Shape, s.ShapeFile, owner, at);
-                    Slot(s.Mesh, s.MeshFile, owner, at);
+                    Slot(s.Shape, s.References.Shape.File, owner, at);
+                    Slot(s.Mesh, s.References.Mesh.File, owner, at);
                     break;
                 case CPlugDynaObjectModel d:
-                    Slot(d.StaticShape, d.StaticShapeFile, owner, at);
-                    Slot(d.Mesh, d.MeshFile, owner, at);
-                    if (!SameShape(d.DynaShape, d.DynaShapeFile, d.StaticShape, d.StaticShapeFile))
+                    Slot(d.StaticShape, d.References.StaticShape.File, owner, at);
+                    Slot(d.Mesh, d.References.Mesh.File, owner, at);
+                    if (!SameShape(d.DynaShape, d.References.DynaShape.File, d.StaticShape, d.References.StaticShape.File))
                     {
-                        Slot(d.DynaShape, d.DynaShapeFile, owner, at);
+                        Slot(d.DynaShape, d.References.DynaShape.File, owner, at);
                     }
                     break;
                 case CPlugSurface surface:
@@ -98,7 +98,7 @@ namespace Tman.Generator
                     }
                     break;
                 case CPlugSolid plugSolid:
-                    Slot(plugSolid.Tree, plugSolid.TreeFile, owner, at);
+                    Slot(plugSolid.Tree, plugSolid.References.Tree.File, owner, at);
                     break;
                 case CPlugTree tree:
                     var m = tree.Location is { } location ? at.Compose(Xform.FromIso(location)) : at;
