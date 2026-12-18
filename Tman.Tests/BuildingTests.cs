@@ -77,13 +77,13 @@ namespace Tman.Tests
 
             Assert.Equal(@"Stadium\Media\Material_BlockCustom\CustomConcrete", target.Link);
             Assert.Equal(CPlugSurface.MaterialId.TechSuperMagnetic, target.Physics);
-            Assert.Equal(new[] { 3, 3, 3 }, instance.Color);
+            Assert.Equal(new[] { 3, 3, 3 }, instance.CstValues);
             Assert.Equal(2, instance.TextureSizeInMeters);
             Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingU);
             Assert.Equal(CPlugMaterialUserInst.ETexAddress.Clamp, instance.TilingV);
-            Assert.Equal("TargetColor", tint.U01);
-            Assert.Equal("Real", tint.U02);
-            Assert.Equal(3, tint.U03);
+            Assert.Equal("TargetColor", tint.Name);
+            Assert.Equal("Real", tint.Type);
+            Assert.Equal(3, tint.ValueCount);
         }
 
         [Fact]

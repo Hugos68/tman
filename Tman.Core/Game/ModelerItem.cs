@@ -52,7 +52,10 @@ namespace Tman.Core.Game
             Fill(trigger.Crystal, prism, crystal.Materials[1], false);
             geometry.IsVisible = true;
             geometry.Collidable = false;
-            crystal.SmoothingGroups = [.. Enumerable.Repeat(SmoothingGroup, geometry.Crystal.Faces.Length)];
+            if (crystal.Chunks.Get<CPlugCrystal.Chunk09003007>() is not null)
+            {
+                crystal.SmoothingGroups = [.. Enumerable.Repeat(SmoothingGroup, geometry.Crystal.Faces.Length)];
+            }
             item.Ident = ident;
             using var stream = new MemoryStream();
             gbx.Save(stream);

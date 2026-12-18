@@ -283,7 +283,10 @@ namespace Tman.Core.Surfaces.Building
             }
             foreach (var fid in skin.HeaderFids ?? [])
             {
-                var original = fid.Directory;
+                if (fid.Path is not { } original)
+                {
+                    continue;
+                }
                 var name = PakPath.Name(original);
                 var extension = name[name.IndexOf(ExtensionStart)..];
                 if (filesByName.Value.TryGetValue(fid.Name + extension, out var replacement))
@@ -332,7 +335,7 @@ namespace Tman.Core.Surfaces.Building
                 var skin = modifier is not null && !modifier.EndsWith(TerrainModifierExtension, StringComparison.OrdinalIgnoreCase) ? SkinRemap(PakStore.Logical(path, ancestor, modifier)) : new Dictionary<string, string>();
                 if (gbx.Node is CGameItemModel { EntityModel: NPlugItem_SVariantList list })
                 {
-                    return (list.Variants.ElementAtOrDefault(variant) ?? list.Variants.FirstOrDefault())?.References.EntityModel.File is { } file ? (PakStore.Logical(path, ancestor, file.FilePath), dressing, skin) : null;
+                    return (list.Variants?.ElementAtOrDefault(variant) ?? list.Variants?.FirstOrDefault())?.References.EntityModel.File is { } file ? (PakStore.Logical(path, ancestor, file.FilePath), dressing, skin) : null;
                 }
                 var entities = (gbx.RefTable?.Files ?? []).Where(file => EntityExtensions.Any(extension => file.FilePath.EndsWith(extension, StringComparison.OrdinalIgnoreCase))).ToList();
                 return entities.Count == 1 ? (PakStore.Logical(path, ancestor, entities[0].FilePath), dressing, skin) : null;

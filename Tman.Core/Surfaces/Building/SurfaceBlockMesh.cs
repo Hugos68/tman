@@ -20,9 +20,13 @@ namespace Tman.Core.Surfaces.Building
         public CPlugStaticObjectModel Merge(IReadOnlyList<PrefabParts.Part> parts, DeckFamily family, SurfaceTarget target, MaterialDressing dressing)
         {
             var collidable = parts.First(part => geometry.CollisionMesh(part) is not null);
-            var model = (CPlugStaticObjectModel)collidable.Model.DeepClone();
+            var model = new CPlugStaticObjectModel
+            {
+                Version = collidable.Model.Version,
+                IsMeshCollidable = collidable.Model.IsMeshCollidable
+            };
             model.Mesh = (CPlugSolid2Model)geometry.Solid(collidable).DeepClone();
-            model.Shape = (CPlugSurface)geometry.Shape(collidable)!.DeepClone();
+            model.Shape = CopySurface(geometry.Shape(collidable)!);
             var solid = model.Mesh;
             var shape = model.Shape;
             var source = (CPlugSurface.Mesh)shape.Surf!;
@@ -214,9 +218,14 @@ namespace Tman.Core.Surfaces.Building
                 return null;
             }
             var collidable = parts.FirstOrDefault(part => geometry.CollisionMesh(part) is not null);
-            var model = (CPlugStaticObjectModel)(collidable ?? parts[0]).Model.DeepClone();
+            var sourceModel = (collidable ?? parts[0]).Model;
+            var model = new CPlugStaticObjectModel
+            {
+                Version = sourceModel.Version,
+                IsMeshCollidable = sourceModel.IsMeshCollidable
+            };
             model.Mesh = BodyOnly((CPlugSolid2Model)geometry.Solid(collidable ?? parts[0]).DeepClone());
-            model.Shape = collidable is null ? null : BodyOnly((CPlugSurface)geometry.Shape(collidable)!.DeepClone());
+            model.Shape = collidable is null ? null : BodyOnly(CopySurface(geometry.Shape(collidable)!));
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
             var surfaceSlots = 0;
@@ -304,9 +313,26 @@ namespace Tman.Core.Surfaces.Building
             return node;
         }
 
+        private static CPlugSurface CopySurface(CPlugSurface source)
+        {
+            var copy = new CPlugSurface
+            {
+                Surf = source.Surf,
+                SurfVersion = source.SurfVersion,
+                Materials = [.. source.Materials]
+            };
+            copy.References.Geom.CopyFrom(source.References.Geom);
+            copy.References.Skel.CopyFrom(source.References.Skel);
+            foreach (var chunk in source.Chunks)
+            {
+                copy.Chunks.Add(chunk.DeepClone());
+            }
+            return copy;
+        }
+
         public CPlugSurface InlineSurface(CPlugSurface surface, Gbx owner, string ownerPath, MaterialDressing dressing, CPlugMaterial template)
         {
-            var copy = BodyOnly((CPlugSurface)surface.DeepClone());
+            var copy = BodyOnly(CopySurface(surface));
             var slots = (surface.Materials ?? []).Select(material => material.References.Material.File is { } file ? Slot(gameMaterials.Link(ownerPath, owner, file.FilePath), dressing) : new DressedSlot(null, null)).ToArray();
             if (copy.Surf is not CPlugSurface.Mesh source)
             {
@@ -351,7 +377,7 @@ namespace Tman.Core.Surfaces.Building
 
         public CPlugSurface TriggerShape(CPlugSurface surface, Gbx owner, string ownerPath)
         {
-            var copy = (CPlugSurface)surface.DeepClone();
+            var copy = CopySurface(surface);
             copy.Materials = [.. (surface.Materials ?? []).Select(material => new CPlugSurface.SurfMaterial
             {
                 SurfaceId = material.References.Material.File is { } file

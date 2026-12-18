@@ -33,7 +33,7 @@
       <ListBox Grid.Row="1" x:Name="Maps" Margin="0,8,0,8"/>
       <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
         <TextBlock Grid.Column="0" Text="Output folder" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <TextBox Grid.Column="1" x:Name="Output" Watermark="Next to the maps, in a folder named after the alteration"/>
+        <TextBox Grid.Column="1" x:Name="Output" PlaceholderText="Next to the maps, in a folder named after the alteration"/>
         <Button Grid.Column="2" Content="…" Click="OnChooseOutput" Margin="8,0,0,0"/>
       </Grid>
       <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
