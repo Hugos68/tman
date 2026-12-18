@@ -217,8 +217,6 @@ namespace Tman.Core.Surfaces.Building
             var model = (CPlugStaticObjectModel)(collidable ?? parts[0]).Model.DeepClone();
             model.Mesh = BodyOnly((CPlugSolid2Model)geometry.Solid(collidable ?? parts[0]).DeepClone());
             model.Shape = collidable is null ? null : BodyOnly((CPlugSurface)geometry.Shape(collidable)!.DeepClone());
-            model.MeshFile = null;
-            model.ShapeFile = null;
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
             var surfaceSlots = 0;
@@ -309,12 +307,12 @@ namespace Tman.Core.Surfaces.Building
         public CPlugSurface InlineSurface(CPlugSurface surface, Gbx owner, string ownerPath, MaterialDressing dressing, CPlugMaterial template)
         {
             var copy = BodyOnly((CPlugSurface)surface.DeepClone());
-            var slots = (surface.Materials ?? []).Select(material => material.MaterialFile is { } file ? Slot(gameMaterials.Link(ownerPath, owner, file.FilePath), dressing) : new DressedSlot(null, null)).ToArray();
+            var slots = (surface.Materials ?? []).Select(material => material.References.Material.File is { } file ? Slot(gameMaterials.Link(ownerPath, owner, file.FilePath), dressing) : new DressedSlot(null, null)).ToArray();
             if (copy.Surf is not CPlugSurface.Mesh source)
             {
                 copy.Materials = [.. (surface.Materials ?? []).Select((material, index) =>
                 {
-                    var (physics, gameplay) = material.MaterialFile is { } file ? gameMaterials.SurfaceOf(gameMaterials.Link(ownerPath, owner, file.FilePath)) : (material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Concrete, material.Material?.GameplayId ?? CPlugSurface.GameplayId.None);
+                    var (physics, gameplay) = material.References.Material.File is { } file ? gameMaterials.SurfaceOf(gameMaterials.Link(ownerPath, owner, file.FilePath)) : (material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Concrete, material.Material?.GameplayId ?? CPlugSurface.GameplayId.None);
                     var inline = (CPlugMaterial)template.DeepClone();
                     inline.SurfaceId = slots[index].Physics ?? physics;
                     inline.GameplayId = slots[index].Gameplay ?? gameplay;
@@ -356,7 +354,7 @@ namespace Tman.Core.Surfaces.Building
             var copy = (CPlugSurface)surface.DeepClone();
             copy.Materials = [.. (surface.Materials ?? []).Select(material => new CPlugSurface.SurfMaterial
             {
-                SurfaceId = material.MaterialFile is { } file
+                SurfaceId = material.References.Material.File is { } file
                     ? gameMaterials.PhysicsOf(gameMaterials.Link(ownerPath, owner, file.FilePath))
                     : material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt
             })];
@@ -370,7 +368,7 @@ namespace Tman.Core.Surfaces.Building
         }
 
         private DressedSlot[] DressedSlots(PrefabParts.Part part, CPlugSurface shape, MaterialDressing dressing) =>
-            [.. shape.Materials!.Select(material => material.MaterialFile is { } file ? Slot(geometry.Link(part, file.FilePath), dressing) : new DressedSlot(null, null))];
+            [.. shape.Materials!.Select(material => material.References.Material.File is { } file ? Slot(geometry.Link(part, file.FilePath), dressing) : new DressedSlot(null, null))];
 
         private DressedSlot Slot(string link, MaterialDressing dressing)
         {
@@ -392,7 +390,7 @@ namespace Tman.Core.Surfaces.Building
         private SlotTreatment[] ShapeSlots(PrefabParts.Part part, CPlugSurface shape, DeckFamily family, SurfaceTarget target, MaterialDressing dressing) =>
             [.. shape.Materials!.Select(material =>
             {
-                if (material.MaterialFile is { } file)
+                if (material.References.Material.File is { } file)
                 {
                     var link = geometry.Link(part, file.FilePath);
                     return GameMaterials.IsGameplayCollision(link) ? new SlotTreatment(true, target.Physics, dressing.StripGameplay(link))

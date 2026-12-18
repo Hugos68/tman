@@ -161,12 +161,12 @@ namespace Tman.Generator
         }
 
         private static int Has(CGameCtnBlockInfoVariant? variant) =>
-            variant is not null && ((variant.BlockUnitModels?.Length ?? 0) > 0 || (variant.Mobils ?? []).Any(list => list is { Length: > 0 })) ? 1 : 0;
+            variant is not null && ((variant.BlockUnitModels?.Count ?? 0) > 0 || (variant.Mobils ?? []).Any(list => list is { Count: > 0 })) ? 1 : 0;
 
         private static ((int, int), List<(int X, int Z)>)? Facts(CGameCtnBlockInfoVariant? variant)
         {
             var units = variant?.BlockUnitModels;
-            if (units is null || units.Length == 0)
+            if (units is null || units.Count == 0)
             {
                 return null;
             }

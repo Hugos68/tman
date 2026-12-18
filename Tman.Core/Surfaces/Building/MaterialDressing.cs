@@ -29,7 +29,7 @@ namespace Tman.Core.Surfaces.Building
         private readonly Dictionary<string, string> dressed = new(StringComparer.OrdinalIgnoreCase);
 
         public static MaterialDressing For(IPakStore paks, GameMaterials materials, Collections collection, string infoPath, CGameCtnBlockInfo info, int ancestor) =>
-            For(paks, materials, collection, infoPath, ancestor, info.MaterialModifierFile?.FilePath, info.MaterialModifier2File?.FilePath);
+            For(paks, materials, collection, infoPath, ancestor, info.References.MaterialModifier.File?.FilePath, info.References.MaterialModifier2.File?.FilePath);
 
         public static MaterialDressing For(IPakStore paks, GameMaterials materials, Collections collection, string ownerPath, int ancestor, params string?[] modifiers)
         {

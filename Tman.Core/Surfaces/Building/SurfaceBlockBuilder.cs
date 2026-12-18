@@ -131,9 +131,9 @@ namespace Tman.Core.Surfaces.Building
             var triggers = new List<CPlugPrefab.EntRef>();
             string? triggering = null;
             var mobils = (variant.Mobils ?? []).Select(variations => variations.FirstOrDefault());
-            foreach (var mobil in (indexed ? mobils.Skip(file.BaseVariant).Take(1) : mobils).OfType<CGameCtnBlockInfoMobil>().Where(mobil => mobil.PrefabFidFile is not null))
+            foreach (var mobil in (indexed ? mobils.Skip(file.BaseVariant).Take(1) : mobils).OfType<CGameCtnBlockInfoMobil>().Where(mobil => mobil.References.PrefabFid.File is not null))
             {
-                var prefab = PakStore.Logical(infoPath, ancestor, mobil.PrefabFidFile!.FilePath);
+                var prefab = PakStore.Logical(infoPath, ancestor, mobil.References.PrefabFid.File!.FilePath);
                 var position = mobil.HasGeomTransformation ? mobil.GeomTranslation : Vec3.Zero;
                 var rotation = mobil.HasGeomTransformation ? Transforms.FromEulerDegrees(mobil.GeomRotation) : Quat.Identity;
                 parts.AddRange(PrefabParts.Collect(paks, prefab, position, rotation));
@@ -205,7 +205,7 @@ namespace Tman.Core.Surfaces.Building
                     continue;
                 }
                 var (shape, owner, ownerPath) = special.TriggerShape is { } inline ? (inline, gbx, path)
-                    : special.TriggerShapeFile is { } file && PakStore.Logical(path, gbx.RefTable!.AncestorLevel, file.FilePath) is var shapePath && paks.Open(shapePath) is { Node: CPlugSurface referenced } shapeGbx ? (referenced, shapeGbx, shapePath)
+                    : special.References.TriggerShape.File is { } file && PakStore.Logical(path, gbx.RefTable!.AncestorLevel, file.FilePath) is var shapePath && paks.Open(shapePath) is { Node: CPlugSurface referenced } shapeGbx ? (referenced, shapeGbx, shapePath)
                     : (null, gbx, path);
                 if (shape is null)
                 {
@@ -213,7 +213,6 @@ namespace Tman.Core.Surfaces.Building
                 }
                 var trigger = (NPlugTrigger_SSpecial)special.DeepClone();
                 trigger.TriggerShape = mesh.InlineSurface(shape, owner, ownerPath, dressing, CollisionMaterial());
-                trigger.TriggerShapeFile = null;
                 triggers.Add(new CPlugPrefab.EntRef { Model = trigger, Position = entity.Position, Rotation = entity.Rotation, U01 = entity.U01 });
             }
             return triggers;
@@ -221,14 +220,14 @@ namespace Tman.Core.Surfaces.Building
 
         private CPlugPrefab? Kinematic(string path, MaterialDressing dressing, IReadOnlyDictionary<string, string> skin)
         {
-            if (paks.Open(path) is not { Node: CPlugPrefab prefab } gbx || !prefab.Ents.Any(entity => entity.ModelFile?.FilePath.EndsWith(DynaObjectExtension, StringComparison.OrdinalIgnoreCase) == true))
+            if (paks.Open(path) is not { Node: CPlugPrefab prefab } gbx || !prefab.Ents.Any(entity => entity.References.Model.File?.FilePath.EndsWith(DynaObjectExtension, StringComparison.OrdinalIgnoreCase) == true))
             {
                 return null;
             }
             var ents = new List<CPlugPrefab.EntRef>();
             foreach (var entity in prefab.Ents)
             {
-                if (entity.ModelFile is not { } file)
+                if (entity.References.Model.File is not { } file)
                 {
                     return null;
                 }
@@ -255,20 +254,17 @@ namespace Tman.Core.Surfaces.Building
         {
             var ancestor = owner.RefTable?.AncestorLevel ?? 0;
             T? Load<T>(T? inline, GbxRefTableFile? file) where T : CMwNod => inline ?? (file is null ? null : paks.Open(PakStore.Logical(path, ancestor, file.FilePath))?.Node as T);
-            if (Load(dyna.Mesh, dyna.MeshFile) is not { } solid)
+            if (Load(dyna.Mesh, dyna.References.Mesh.File) is not { } solid)
             {
                 return null;
             }
             var copy = (CPlugDynaObjectModel)dyna.DeepClone();
-            var dynaShape = Load(dyna.DynaShape, dyna.DynaShapeFile);
-            var staticShape = Load(dyna.StaticShape, dyna.StaticShapeFile);
+            var dynaShape = Load(dyna.DynaShape, dyna.References.DynaShape.File);
+            var staticShape = Load(dyna.StaticShape, dyna.References.StaticShape.File);
             copy.DynaShape = dynaShape is null ? null : mesh.InlineSurface(dynaShape, owner, path, dressing, CollisionMaterial());
             copy.StaticShape = staticShape is null ? null : mesh.InlineSurface(staticShape, owner, path, dressing, CollisionMaterial());
             var extent = new[] { dynaShape, staticShape }.Select(shape => shape?.Surf).OfType<CPlugSurface.Mesh>().SelectMany(surface => surface.Vertices ?? []).ToList();
             copy.Mesh = mesh.InvisibleSolid(solid, extent);
-            copy.MeshFile = null;
-            copy.DynaShapeFile = null;
-            copy.StaticShapeFile = null;
             return copy;
         }
 
@@ -331,12 +327,12 @@ namespace Tman.Core.Surfaces.Building
                     continue;
                 }
                 var ancestor = gbx.RefTable?.AncestorLevel ?? 0;
-                var modifier = (gbx.Node as CGameItemModel)?.MaterialModifierFile?.FilePath;
+                var modifier = (gbx.Node as CGameItemModel)?.References.MaterialModifier.File?.FilePath;
                 var dressing = MaterialDressing.For(paks, materials, collection, path, ancestor, modifier);
                 var skin = modifier is not null && !modifier.EndsWith(TerrainModifierExtension, StringComparison.OrdinalIgnoreCase) ? SkinRemap(PakStore.Logical(path, ancestor, modifier)) : new Dictionary<string, string>();
                 if (gbx.Node is CGameItemModel { EntityModel: NPlugItem_SVariantList list })
                 {
-                    return (list.Variants.ElementAtOrDefault(variant) ?? list.Variants.FirstOrDefault())?.EntityModelFile is { } file ? (PakStore.Logical(path, ancestor, file.FilePath), dressing, skin) : null;
+                    return (list.Variants.ElementAtOrDefault(variant) ?? list.Variants.FirstOrDefault())?.References.EntityModel.File is { } file ? (PakStore.Logical(path, ancestor, file.FilePath), dressing, skin) : null;
                 }
                 var entities = (gbx.RefTable?.Files ?? []).Where(file => EntityExtensions.Any(extension => file.FilePath.EndsWith(extension, StringComparison.OrdinalIgnoreCase))).ToList();
                 return entities.Count == 1 ? (PakStore.Logical(path, ancestor, entities[0].FilePath), dressing, skin) : null;
@@ -356,7 +352,7 @@ namespace Tman.Core.Surfaces.Building
                 {
                     return true;
                 }
-                if (entity.ModelFile?.FilePath is not { } file || SilentEntityExtensions.Any(extension => file.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+                if (entity.References.Model.File?.FilePath is not { } file || SilentEntityExtensions.Any(extension => file.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
                 }
@@ -477,7 +473,7 @@ namespace Tman.Core.Surfaces.Building
         }
 
         private static GbxRefTableFile? TriggerShapeFile(CGameCtnBlockInfoVariant variant) =>
-            variant.Chunks.OfType<CGameCtnBlockInfoVariant.Chunk0315B006>().FirstOrDefault()?.U03File;
+            variant.Chunks.OfType<CGameCtnBlockInfoVariant.Chunk0315B006>().FirstOrDefault()?.References.U03.File;
 
         private static BoxAligned? SpawnBox(CGameCtnBlockInfoVariant variant) =>
             variant.Chunks.OfType<CGameCtnBlockInfoVariant.Chunk0315B008>().FirstOrDefault()?.U02;

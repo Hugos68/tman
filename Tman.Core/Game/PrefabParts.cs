@@ -34,7 +34,7 @@ namespace Tman.Core.Game
                         {
                             parts.Add(new Part(inline, gbx, path, entityPosition, entityRotation));
                         }
-                        else if (entity.ModelFile is { } file)
+                        else if (entity.References.Model.File is { } file)
                         {
                             Collect(store, PakStore.Logical(path, gbx.RefTable!.AncestorLevel, file.FilePath), entityPosition, entityRotation, parts);
                         }

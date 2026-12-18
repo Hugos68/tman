@@ -7,9 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="GBX.NET" Version="2.4.5" />
-    <PackageReference Include="GBX.NET.LZO" Version="2.1.6" />
-    <PackageReference Include="GBX.NET.PAK" Version="2.4.4" />
+    <PackageReference Include="GBX.NET" Version="2.5.3" />
+    <PackageReference Include="GBX.NET.LZO" Version="2.1.7" />
+    <PackageReference Include="GBX.NET.PAK" Version="2.4.7" />
   </ItemGroup>
 
   <ItemGroup>
