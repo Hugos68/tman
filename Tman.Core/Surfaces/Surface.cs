@@ -15,9 +15,12 @@ namespace Tman.Core.Surfaces
 
         public static readonly Surface Plastic = new("Plastic", "Plastic");
 
+        public static readonly Surface Tarmac = new("Tarmac", "Tarmac");
+
         public static readonly Surface Wood = new("Wood", "Wood");
 
         public static readonly Surface Metal = new("Metal", "Metal");
+
 
         public static readonly Surface Magnet = new("Magnet", "Magnet", DifficultyColor.Black);
 
@@ -25,6 +28,6 @@ namespace Tman.Core.Surfaces
 
         public static readonly Surface SeeThrough = new("SeeThrough", "SeeThrough");
 
-        public static readonly IReadOnlyList<Surface> All = [Road, Dirt, Ice, Grass, Plastic, Wood, Metal, Magnet];
+        public static readonly IReadOnlyList<Surface> All = [Road, Dirt, Ice, Grass, Plastic, Tarmac, Wood, Metal, Magnet];
     }
 }
