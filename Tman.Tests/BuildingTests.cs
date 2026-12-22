@@ -63,6 +63,8 @@ namespace Tman.Tests
             Assert.Equal(CPlugSurface.MaterialId.Plastic, SurfaceTarget.Of(Surface.Plastic, road).Physics);
             Assert.Equal(CPlugSurface.MaterialId.Green, SurfaceTarget.Of(Surface.Grass, platform).Physics);
             Assert.Equal(@"Stadium\Media\Material\PlatformTech", SurfaceTarget.Of(Surface.Road, road).Link);
+            Assert.Equal(@"Stadium\Media\Material\RoadVista", SurfaceTarget.Of(Surface.Tarmac, platform).Link);
+            Assert.Equal(CPlugSurface.MaterialId.Tarmac, SurfaceTarget.Of(Surface.Tarmac, platform).Physics);
         }
 
         [Fact]
