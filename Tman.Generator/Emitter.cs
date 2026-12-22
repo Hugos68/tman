@@ -98,7 +98,7 @@ namespace Tman.Generator
                 Waypoint(item.Waypoint),
                 Literal(item.Variants),
                 ObjectCreationExpression(IdentifierName("Vec3")).WithArgumentList(Arguments(Literal(item.Size.X), Literal(item.Size.Y), Literal(item.Size.Z))),
-                item.Ident is null ? Null() : ObjectCreationExpression(IdentifierName("Ident")).WithArgumentList(Arguments(Literal(item.Ident.Id), Literal(item.Ident.Collection.ToString()), Literal(item.Ident.Author)))));
+                item.Ident is null ? Null() : ObjectCreationExpression(IdentifierName("Ident")).WithArgumentList(Arguments(Literal(item.Ident.Id), item.Ident.Collection.Number is int number ? Literal(number) : Literal(item.Ident.Collection.ToString()), Literal(item.Ident.Author)))));
 
         private static ExpressionSyntax Cells(List<(int X, int Z)>? cells) => cells is null
             ? Null()
