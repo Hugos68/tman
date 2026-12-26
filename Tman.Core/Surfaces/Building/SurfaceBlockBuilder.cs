@@ -96,6 +96,10 @@ namespace Tman.Core.Surfaces.Building
             {
                 using var stream = new MemoryStream(item);
                 var gbx = Gbx.Parse<CGameItemModel>(stream);
+                if (file.Invisible && gbx.Node.EntityModel is CPlugPrefab prefab)
+                {
+                    return InvisibleCustomPrefab(file, gbx, prefab);
+                }
                 if (gbx.Node.EntityModel is not CGameCommonItemEntityModel { StaticObject: CPlugStaticObjectModel model })
                 {
                     return null;
@@ -158,6 +162,38 @@ namespace Tman.Core.Surfaces.Building
 
         private CPlugStaticObjectModel Shown(SurfaceBlockFile file, CPlugStaticObjectModel model, IReadOnlyList<PrefabParts.Part> parts) =>
             file.Block.Surface == Surface.SeeThrough ? mesh.SeeThrough(model, parts) : model;
+
+        // Custom prefab items, such as moving ones: hide each mesh and keep the shapes and motion as they are.
+        private byte[]? InvisibleCustomPrefab(SurfaceBlockFile file, Gbx<CGameItemModel> item, CPlugPrefab prefab)
+        {
+            var hidden = 0;
+            foreach (var entity in prefab.Ents)
+            {
+                switch (entity.Model)
+                {
+                    case CPlugDynaObjectModel { Mesh: { } solid } moving:
+                        moving.Mesh = mesh.InvisibleSolid(solid, Extent(moving.DynaShape, moving.StaticShape));
+                        hidden++;
+                        break;
+                    case CPlugStaticObjectModel { Mesh: CPlugSolid2Model solid } still:
+                        still.Mesh = mesh.InvisibleSolid(solid, Extent(still.Shape));
+                        hidden++;
+                        break;
+                }
+            }
+            if (hidden == 0)
+            {
+                return null;
+            }
+            item.Node.Ident = new Ident(file.Ident, CollectionIds.Of(file.Collection), file.RecordAuthor);
+            item.Node.Name = file.Name;
+            using var stream = new MemoryStream();
+            item.Save(stream);
+            return stream.ToArray();
+        }
+
+        private static List<Vec3> Extent(params CPlugSurface?[] shapes) =>
+            [.. shapes.Select(shape => shape?.Surf).OfType<CPlugSurface.Mesh>().SelectMany(surface => surface.Vertices ?? [])];
 
         private byte[]? InvisibleItem(SurfaceBlockFile file)
         {
