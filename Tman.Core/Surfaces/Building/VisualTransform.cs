@@ -8,7 +8,7 @@ namespace Tman.Core.Surfaces.Building
 {
     internal static class VisualTransform
     {
-        public static CPlugVisual3D Copy(CPlugVisual3D visual, Vec3 position, Quat rotation) => Transformed(Detached((CPlugVisual3D)visual.DeepClone()), position, rotation);
+        public static CPlugVisual3D Copy(CPlugVisual3D visual, Vec3 position, Quat rotation) => Transformed(Detached(visual.CloneWithVisuals()), position, rotation);
 
         public static CPlugVisual3D Detached(CPlugVisual3D visual)
         {

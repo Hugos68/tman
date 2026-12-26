@@ -25,7 +25,7 @@ namespace Tman.Core.Surfaces.Building
                 Version = collidable.Model.Version,
                 IsMeshCollidable = collidable.Model.IsMeshCollidable
             };
-            model.Mesh = (CPlugSolid2Model)geometry.Solid(collidable).DeepClone();
+            model.Mesh = geometry.Solid(collidable).CloneWithVisuals();
             model.Shape = CopySurface(geometry.Shape(collidable)!);
             var solid = model.Mesh;
             var shape = model.Shape;
@@ -150,7 +150,7 @@ namespace Tman.Core.Surfaces.Building
             {
                 return model;
             }
-            var solid = BodyOnly((CPlugSolid2Model)geometry.Solid(shown).DeepClone());
+            var solid = BodyOnly(geometry.Solid(shown).CloneWithVisuals());
             var merged = new MergedMaterials();
             var glass = merged.IndexOf(SeeThroughMaterial, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
             var visuals = new List<CPlugVisual3D>();
@@ -224,7 +224,7 @@ namespace Tman.Core.Surfaces.Building
                 Version = sourceModel.Version,
                 IsMeshCollidable = sourceModel.IsMeshCollidable
             };
-            model.Mesh = BodyOnly((CPlugSolid2Model)geometry.Solid(collidable ?? parts[0]).DeepClone());
+            model.Mesh = BodyOnly(geometry.Solid(collidable ?? parts[0]).CloneWithVisuals());
             model.Shape = collidable is null ? null : BodyOnly(CopySurface(geometry.Shape(collidable)!));
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
@@ -259,7 +259,7 @@ namespace Tman.Core.Surfaces.Building
 
         public CPlugSolid2Model InvisibleSolid(CPlugSolid2Model source, IReadOnlyList<Vec3> extent)
         {
-            var solid = BodyOnly((CPlugSolid2Model)source.DeepClone());
+            var solid = BodyOnly(source.CloneWithVisuals());
             Hide(solid, source, Vec3.Zero, Quat.Identity, extent);
             return solid;
         }
@@ -447,7 +447,7 @@ namespace Tman.Core.Surfaces.Building
 
         private static CPlugVisual3D DecalCopy(CPlugVisual3D visual)
         {
-            var copy = VisualTransform.Detached((CPlugVisual3D)visual.DeepClone());
+            var copy = VisualTransform.Detached(visual.CloneWithVisuals());
             var sets = copy.VertexStreams![0].UVs!;
             if (sets.Count > 2)
             {

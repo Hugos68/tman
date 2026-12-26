@@ -183,7 +183,7 @@ namespace Tman.Core.Surfaces.Building
             {
                 return collision is not null ? InvisibleShell(file, collision) : [];
             }
-            var prefab = (CPlugPrefab)paks.Open(source)!.Node!.DeepClone();
+            var prefab = ((CPlugPrefab)paks.Open(source)!.Node!).CloneWithoutEntities();
             prefab.Ents = [.. (collision is null ? [] : new[] { new CPlugPrefab.EntRef { Model = collision, Position = Vec3.Zero, Rotation = Quat.Identity, U01 = "" } }), .. triggers];
             return InvisiblePrefabShell(file, prefab);
         }
@@ -211,7 +211,7 @@ namespace Tman.Core.Surfaces.Building
                 {
                     continue;
                 }
-                var trigger = (NPlugTrigger_SSpecial)special.DeepClone();
+                var trigger = special.CloneWithoutShape();
                 trigger.TriggerShape = mesh.InlineSurface(shape, owner, ownerPath, dressing, CollisionMaterial());
                 triggers.Add(new CPlugPrefab.EntRef { Model = trigger, Position = entity.Position, Rotation = entity.Rotation, U01 = entity.U01 });
             }
@@ -245,7 +245,7 @@ namespace Tman.Core.Surfaces.Building
                 }
                 ents.Add(new CPlugPrefab.EntRef { Model = model, Position = entity.Position, Rotation = entity.Rotation, Params = entity.Params, U01 = entity.U01 });
             }
-            var copy = (CPlugPrefab)prefab.DeepClone();
+            var copy = prefab.CloneWithoutEntities();
             copy.Ents = [.. ents];
             return copy;
         }
@@ -258,7 +258,7 @@ namespace Tman.Core.Surfaces.Building
             {
                 return null;
             }
-            var copy = (CPlugDynaObjectModel)dyna.DeepClone();
+            var copy = dyna.CloneWithoutGeometry();
             var dynaShape = Load(dyna.DynaShape, dyna.References.DynaShape.File);
             var staticShape = Load(dyna.StaticShape, dyna.References.StaticShape.File);
             copy.DynaShape = dynaShape is null ? null : mesh.InlineSurface(dynaShape, owner, path, dressing, CollisionMaterial());
