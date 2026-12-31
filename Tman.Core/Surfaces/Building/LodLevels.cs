@@ -5,7 +5,6 @@ namespace Tman.Core.Surfaces.Building
 {
     internal static class LodLevels
     {
-        // Three distances give four levels of detail. A block with five crashes the game, so the farthest go.
         private const int MaximumDistances = 3;
 
         public static float[] Merge(IEnumerable<float[]> distanceLists) =>
