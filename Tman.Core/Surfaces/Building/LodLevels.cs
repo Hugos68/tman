@@ -5,7 +5,10 @@ namespace Tman.Core.Surfaces.Building
 {
     internal static class LodLevels
     {
-        public static float[] Merge(IEnumerable<float[]> distanceLists) => [.. distanceLists.SelectMany(distances => distances).Distinct().Order()];
+        private const int MaximumDistances = 3;
+
+        public static float[] Merge(IEnumerable<float[]> distanceLists) =>
+            [.. distanceLists.SelectMany(distances => distances).Distinct().Order().Take(MaximumDistances)];
 
         public static int Remap(int mask, float[] distances, float[] merged)
         {
