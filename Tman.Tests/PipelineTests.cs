@@ -49,7 +49,7 @@ namespace Tman.Tests
             var map = TestServices.LoadTestMap();
             var name = map.Name;
             services.GetRequiredService<AlterationPipeline>().Apply("freewheel", map);
-            Assert.Equal($"{name} Freewheel", map.Name);
+            Assert.Equal($"{name} (Freewheel)", map.Name);
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace Tman.Tests
             Assert.Equal(hidden.Requested.Select(file => (file.Block.Surface == Surface.Invisible ? Surface.SeeThrough : file.Block.Surface, file.Block.Archetype.Id)), shown.Requested.Select(file => (file.Block.Surface, file.Block.Archetype.Id)));
             Assert.Contains(shown.Requested, file => file.Block.Surface == Surface.SeeThrough);
             Assert.All(shown.Requested.Where(file => file.Block.Surface == Surface.SeeThrough), file => Assert.True(file.Invisible));
-            Assert.EndsWith("Invisible See-Through", map.Name);
+            Assert.EndsWith("(Invisible See-Through)", map.Name);
         }
 
         [Fact]
@@ -115,7 +115,7 @@ namespace Tman.Tests
             var starts = map.Placements.Where(placement => placement.IsStart).Select(placement => placement.Id).ToList();
             services.GetRequiredService<AlterationPipeline>().Apply("PodiumReverse", map);
             Assert.Equal(starts, map.Placements.Where(placement => placement.IsStart).Select(placement => placement.Id).ToList());
-            Assert.EndsWith("Podium Reverse", map.Name);
+            Assert.EndsWith("(Podium Reverse)", map.Name);
         }
     }
 }

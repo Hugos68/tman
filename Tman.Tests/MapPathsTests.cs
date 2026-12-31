@@ -24,7 +24,7 @@ namespace Tman.Tests
             Assert.Throws<ArgumentException>(() => MapPaths.Resolve(TestServices.TestMap, Path.Combine(folder, "*.Map.Gbx")));
             var paths = MapPaths.Resolve(pattern, Path.Combine(folder, "Altered", "*.Map.Gbx"));
             Assert.Contains(TestServices.TestMap, paths.Inputs);
-            Assert.Equal(Path.GetFullPath(Path.Combine(folder, "Altered", "test Wood.Map.Gbx")), paths.OutputFor("test Wood"));
+            Assert.Equal(Path.GetFullPath(Path.Combine(folder, "Altered", "test (Wood).Map.Gbx")), paths.OutputFor("test (Wood)"));
         }
 
         [Fact]
@@ -38,7 +38,7 @@ namespace Tman.Tests
         public void AFolderTargetNamesEveryOutputAfterItsMap()
         {
             var paths = MapPaths.ForFolder([TestServices.TestMap], Path.Combine(Path.GetTempPath(), "Altered"));
-            Assert.Equal(Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Altered", "Fall 2026 - 05 Wood.Map.Gbx")), paths.OutputFor("Fall 2026 - 05 Wood"));
+            Assert.Equal(Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Altered", "Fall 2026 - 05 (Wood).Map.Gbx")), paths.OutputFor("Fall 2026 - 05 (Wood)"));
         }
 
         [Theory]
