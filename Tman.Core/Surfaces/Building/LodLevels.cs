@@ -5,7 +5,11 @@ namespace Tman.Core.Surfaces.Building
 {
     internal static class LodLevels
     {
-        public static float[] Merge(IEnumerable<float[]> distanceLists) => [.. distanceLists.SelectMany(distances => distances).Distinct().Order()];
+        // Three distances give four levels of detail. A block with five crashes the game, so the farthest go.
+        private const int MaximumDistances = 3;
+
+        public static float[] Merge(IEnumerable<float[]> distanceLists) =>
+            [.. distanceLists.SelectMany(distances => distances).Distinct().Order().Take(MaximumDistances)];
 
         public static int Remap(int mask, float[] distances, float[] merged)
         {

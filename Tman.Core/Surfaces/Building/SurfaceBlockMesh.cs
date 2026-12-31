@@ -38,7 +38,6 @@ namespace Tman.Core.Surfaces.Building
             var merged = new MergedMaterials();
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
-            var surfaceSlots = 0;
             var modelerLookVisuals = new HashSet<int>();
             var lodDistances = LodLevels.Merge(parts.Select(part => geometry.Solid(part).LodMaxDistAtFov90 ?? []));
 
@@ -80,6 +79,11 @@ namespace Tman.Core.Surfaces.Building
                 foreach (var geom in partSolid.ShadedGeoms ?? [])
                 {
                     var lodMask = LodLevels.Remap(geom.LodMask, partSolid.LodMaxDistAtFov90 ?? [], lodDistances);
+                    if (lodMask == 0)
+                    {
+                        // Only seen beyond the farthest distance that was kept.
+                        continue;
+                    }
                     if (partModelerLookSlots[geom.MaterialIndex])
                     {
                         modelerLookVisuals.Add(geom.VisualIndex + visualBase);
@@ -113,8 +117,6 @@ namespace Tman.Core.Surfaces.Building
                 }
                 var slots = ShapeSlots(part, partShape!, family, target, dressing);
                 var vertexBase = vertices.Count;
-                var surfaceBase = surfaceSlots;
-                surfaceSlots += slots.Length;
                 vertices.AddRange(partMesh.Vertices!.Select(vertex => Transforms.Rotate(part.Rotation, vertex) + part.Position));
                 foreach (var triangle in partMesh.Triangles!)
                 {
@@ -122,7 +124,6 @@ namespace Tman.Core.Surfaces.Building
                     triangles.Add(new CPlugSurface.Mesh.Triangle
                     {
                         Indices = triangle.Indices + new Int3(vertexBase, vertexBase, vertexBase),
-                        SurfaceIndex = (short)(triangle.SurfaceIndex + surfaceBase),
                         U02 = slot.Deck ? (byte)target.Physics : triangle.U02,
                         U03 = slot.Gameplay is { } gameplay ? (byte)gameplay : triangle.U03
                     });
@@ -139,8 +140,8 @@ namespace Tman.Core.Surfaces.Building
                 solid.PreLightGenerator = null;
             }
             mesh.Vertices = [.. vertices];
+            SetSurfaces(shape, triangles);
             mesh.Triangles = [.. triangles];
-            shape.Materials = [];
             return model;
         }
 
@@ -228,7 +229,6 @@ namespace Tman.Core.Surfaces.Building
             model.Shape = collidable is null ? null : BodyOnly(CopySurface(geometry.Shape(collidable)!));
             var vertices = new List<Vec3>();
             var triangles = new List<CPlugSurface.Mesh.Triangle>();
-            var surfaceSlots = 0;
             foreach (var part in parts)
             {
                 if (geometry.CollisionMesh(part) is not { } partMesh)
@@ -237,21 +237,18 @@ namespace Tman.Core.Surfaces.Building
                 }
                 var slots = dressing is null ? null : DressedSlots(part, geometry.Shape(part)!, dressing);
                 var vertexBase = vertices.Count;
-                var surfaceBase = surfaceSlots;
-                surfaceSlots += geometry.Shape(part)!.Materials!.Length;
                 vertices.AddRange(partMesh.Vertices!.Select(vertex => Transforms.Rotate(part.Rotation, vertex) + part.Position));
                 triangles.AddRange(partMesh.Triangles!.Select(triangle => new CPlugSurface.Mesh.Triangle
                 {
                     Indices = triangle.Indices + new Int3(vertexBase, vertexBase, vertexBase),
-                    SurfaceIndex = (short)(triangle.SurfaceIndex + surfaceBase),
                     U02 = slots?.ElementAtOrDefault(triangle.SurfaceIndex)?.Physics is { } physics ? (byte)physics : triangle.U02,
                     U03 = slots?.ElementAtOrDefault(triangle.SurfaceIndex)?.Gameplay is { } gameplay ? (byte)gameplay : triangle.U03
                 }));
             }
             if (model.Shape is { Surf: CPlugSurface.Mesh source })
             {
+                SetSurfaces(model.Shape, triangles);
                 model.Shape.Surf = new CPlugSurface.Mesh { Version = source.Version, OctreeVersion = source.OctreeVersion, GameplayMainDir = source.GameplayMainDir, Vertices = [.. vertices], Triangles = [.. triangles] };
-                model.Shape.Materials = [];
             }
             Hide(model.Mesh, geometry.Solid(shown), shown.Position, shown.Rotation, vertices);
             return model;
@@ -311,6 +308,29 @@ namespace Tman.Core.Surfaces.Building
                 node.Chunks.Remove(chunk);
             }
             return node;
+        }
+
+        // A triangle's SurfaceIndex points into the shape's list of surface ids. The list copied from one part does
+        // not cover the merged triangles, so it is rebuilt from the physics and gameplay each triangle carries.
+        private static void SetSurfaces(CPlugSurface shape, List<CPlugSurface.Mesh.Triangle> triangles)
+        {
+            var ids = new List<ushort>();
+            for (var i = 0; i < triangles.Count; i++)
+            {
+                var id = (ushort)(triangles[i].U02 | (triangles[i].U03 << 8));
+                var index = ids.IndexOf(id);
+                if (index < 0)
+                {
+                    index = ids.Count;
+                    ids.Add(id);
+                }
+                triangles[i] = triangles[i] with { SurfaceIndex = (short)index };
+            }
+            shape.Materials = [];
+            foreach (var chunk in shape.Chunks.OfType<CPlugSurface.Chunk0900C003>())
+            {
+                chunk.U04 = [.. ids];
+            }
         }
 
         private static CPlugSurface CopySurface(CPlugSurface source)
