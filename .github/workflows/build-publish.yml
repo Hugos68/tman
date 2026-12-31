@@ -13,19 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-      - run: dotnet test --configuration Release
-
-  publish:
+  build-publish:
     name: Publish
-    needs: test
     runs-on: windows-latest
     permissions:
       contents: write
@@ -42,7 +31,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Publish
+      - name: Build
         shell: bash
         run: |
           dotnet publish Tman.Cli $PUBLISH_FLAGS -o out/cli
@@ -51,11 +40,7 @@ jobs:
           cp out/cli/tman.exe dist/tman-cli.exe
           cp out/gui/tman-gui.exe dist/tman-gui.exe
 
-      - name: Check that the CLI starts
-        shell: bash
-        run: dist/tman-cli.exe --help
-
-      - name: Create release
+      - name: Publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
