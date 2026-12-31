@@ -10,6 +10,6 @@ namespace Tman.Core.Alterations
         protected virtual IEnumerable<Alteration> Steps => [];
 
         protected sealed override IEnumerable<Alteration> PreappliedAlterations =>
-            [new ValidationRemoved(), new LightmapRemoved(), .. Steps, new MapNameEdited(name => $"{name} {DisplayName}")];
+            [new ValidationRemoved(), new LightmapRemoved(), .. Steps, new MapNameEdited(name => $"{name} ({DisplayName})")];
     }
 }
