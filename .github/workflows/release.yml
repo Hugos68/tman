@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test --configuration Release
+
+  publish:
+    name: Publish
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      PUBLISH_FLAGS: >-
+        -c Release -r win-x64 --self-contained
+        -p:PublishSingleFile=true
+        -p:IncludeAllContentForSelfExtract=true
+        -p:EnableCompressionInSingleFile=true
+        -p:DebugType=none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish Tman.Cli $PUBLISH_FLAGS -o out/cli
+          dotnet publish Tman.Gui $PUBLISH_FLAGS -o out/gui
+          mkdir dist
+          cp out/cli/tman.exe dist/tman-cli.exe
+          cp out/gui/tman-gui.exe dist/tman-gui.exe
+
+      - name: Check that the CLI starts
+        shell: bash
+        run: dist/tman-cli.exe --help
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" dist/tman-cli.exe dist/tman-gui.exe \
+            --title "Build ${{ github.run_number }}" \
+            --target "${{ github.sha }}" \
+            --generate-notes
