@@ -19,8 +19,8 @@ namespace Tman.Core.Surfaces.Building
 
         private const int NearestLod = 1;
 
-        // Without a deck family the parts are an item: everything a car can hit takes the surface.
-        public CPlugStaticObjectModel Merge(IReadOnlyList<PrefabParts.Part> parts, DeckFamily? family, Block block, SurfaceTarget target, MaterialDressing dressing)
+        // Without a deck family, only collision-backed parts of an item take the surface.
+        public CPlugStaticObjectModel Merge(IReadOnlyList<PrefabParts.Part> parts, DeckFamily? family, Block block, Surface surface, SurfaceTarget target, MaterialDressing dressing)
         {
             var texture = target.Texture(block);
             var collidable = parts.First(part => geometry.CollisionMesh(part) is not null);
@@ -53,14 +53,20 @@ namespace Tman.Core.Surfaces.Building
                 var materialMap = new int[links.Length];
                 var overlayMap = new int?[links.Length];
                 var partModelerLookSlots = new bool[links.Length];
+                var hasCollision = geometry.CollisionMesh(part) is not null;
                 for (var slot = 0; slot < links.Length; slot++)
                 {
-                    var deck = family?.IsDeck(links[slot]) ?? Drivable(links[slot], dressing);
+                    var gameplayCollision = GameMaterials.IsGameplayCollision(links[slot]);
+                    var drivable = Drivable(links[slot], dressing);
+                    var deck = family is { } deckFamily
+                        ? deckFamily.IsDeck(links[slot])
+                        : hasCollision
+                            ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, drivable)
+                            : SurfaceRules.ShouldSurfaceVisualOnlyMaterial(block, surface, links[slot]);
                     var overlay = family?.DeckOverlay(links[slot]);
-                    var strip = GameMaterials.IsGameplayCollision(links[slot]);
                     var border = DeckFamily.IsOpenBorder(links[slot]);
                     var link = deck || overlay is not null ? texture : border ? OpenBorder(texture) : dressing.Dress(links[slot]);
-                    var (physics, gameplay) = strip ? (target.Physics, dressing.StripGameplay(links[slot])) : gameMaterials.SurfaceOf(link);
+                    var (physics, gameplay) = gameplayCollision ? (target.Physics, dressing.StripGameplay(links[slot])) : gameMaterials.SurfaceOf(link);
                     materialMap[slot] = deck || overlay is not null ? merged.IndexOf(link, target.Physics, gameplay, target.Look)
                         : border ? merged.IndexOf(link, target.Physics, gameplay, string.Equals(link, texture, StringComparison.OrdinalIgnoreCase) ? target.Look : null)
                         : merged.IndexOf(link, physics, gameplay);
@@ -457,7 +463,7 @@ namespace Tman.Core.Surfaces.Building
                     var physics = gameplayCollision ? CPlugSurface.MaterialId.NotCollidable : gameMaterials.PhysicsOf(dressing.Dress(link));
                     var drivable = !gameplayCollision && physics != CPlugSurface.MaterialId.NotCollidable;
                     return family is null
-                        ? SurfaceRules.ShouldSurfaceItem(gameplayCollision, drivable)
+                        ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, drivable)
                             ? new SlotTreatment(true, target.Physics, gameplayCollision ? dressing.StripGameplay(link) : null)
                             : new SlotTreatment(false, physics, null)
                         : gameplayCollision ? new SlotTreatment(true, target.Physics, dressing.StripGameplay(link))
@@ -465,7 +471,7 @@ namespace Tman.Core.Surfaces.Building
                         : new SlotTreatment(false, physics, null);
                 }
                 var materialPhysics = material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt;
-                return family is null && SurfaceRules.ShouldSurfaceItem(false, materialPhysics != CPlugSurface.MaterialId.NotCollidable)
+                return family is null && SurfaceRules.ShouldSurfaceItem(true, false, materialPhysics != CPlugSurface.MaterialId.NotCollidable)
                     ? new SlotTreatment(true, target.Physics, null)
                     : new SlotTreatment(false, materialPhysics, null);
             })];

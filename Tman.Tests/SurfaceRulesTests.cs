@@ -23,12 +23,13 @@ namespace Tman.Tests
         }
 
         [Theory]
-        [InlineData(true, false, true)]
-        [InlineData(false, true, true)]
-        [InlineData(false, false, false)]
-        public void ItemSurfaceChangesOnlyGameplayOrDrivableMaterials(bool gameplayCollision, bool drivable, bool expected)
+        [InlineData(false, true, true, false)]
+        [InlineData(true, true, false, true)]
+        [InlineData(true, false, true, true)]
+        [InlineData(true, false, false, false)]
+        public void ItemSurfaceChangesOnlyCollisionBackedGameplayOrDrivableMaterials(bool hasCollision, bool gameplayCollision, bool drivable, bool expected)
         {
-            Assert.Equal(expected, SurfaceRules.ShouldSurfaceItem(gameplayCollision, drivable));
+            Assert.Equal(expected, SurfaceRules.ShouldSurfaceItem(hasCollision, gameplayCollision, drivable));
         }
 
         [Fact]
@@ -41,6 +42,17 @@ namespace Tman.Tests
                 SurfaceRules.SurfaceItemOf(Block.Unlisted("InflatableMat4mToTube6mFlat"), Surface.Grass));
             Assert.Null(SurfaceRules.SurfaceItemOf(Block.Unlisted("InflatableMat0To1mSlopeStraight1x1NoTube"), Surface.Grass));
             Assert.Null(SurfaceRules.SurfaceItemOf(Block.Unlisted("Bush"), Surface.Grass));
+        }
+
+        [Fact]
+        public void OnlyTheConfiguredVisualOnlyTubeMaterialIsSurfaced()
+        {
+            var tube = Block.Unlisted("InflatableTubeStraight");
+
+            Assert.True(SurfaceRules.ShouldSurfaceVisualOnlyMaterial(tube, Surface.Grass, @"Stadium\Media\Material\ItemInflatableTube"));
+            Assert.False(SurfaceRules.ShouldSurfaceVisualOnlyMaterial(tube, Surface.Grass, @"Stadium\Media\Material\TechnicsTrims"));
+            Assert.False(SurfaceRules.ShouldSurfaceVisualOnlyMaterial(tube, Surface.Grass, @"Stadium\Media\Material\Pylon"));
+            Assert.False(SurfaceRules.ShouldSurfaceVisualOnlyMaterial(tube, Surface.Invisible, @"Stadium\Media\Material\ItemInflatableTube"));
         }
 
         [Fact]

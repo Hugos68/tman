@@ -202,7 +202,7 @@ namespace Tman.Core.Surfaces.Building
                 return null;
             }
             var parts = PrefabParts.Collect(paks, entity, Vec3.Zero, Quat.Identity);
-            return InvisibleShell(file, mesh.Merge(parts, null, file.Block.Archetype, SurfaceTarget.Of(file.Block.Surface), dressing));
+            return InvisibleShell(file, mesh.Merge(parts, null, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), dressing));
         }
 
         private byte[]? InvisibleItem(SurfaceBlockFile file)
@@ -430,7 +430,7 @@ namespace Tman.Core.Surfaces.Building
         private CPlugStaticObjectModel Merge(SurfaceBlockFile file, List<PrefabParts.Part> parts, string infoPath, CGameCtnBlockInfo info, int ancestor)
         {
             var family = DeckFamily.Of(file.Block.Archetype) ?? throw new InvalidOperationException($"{file.Block.Archetype.Id} is not a road kind");
-            return mesh.Merge(parts, family, file.Block.Archetype, SurfaceTarget.Of(file.Block.Surface), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
+            return mesh.Merge(parts, family, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
         }
 
         private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model)
