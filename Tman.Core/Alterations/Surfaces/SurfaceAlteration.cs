@@ -18,7 +18,8 @@ namespace Tman.Core.Alterations.Surfaces
             new VistaMoodWarning(),
             new BlocksReplaced(SurfaceRules.PlainOfPenalty),
             new BlocksReplaced(block => SurfaceRules.PlatformTwin(block, Surface)),
-            new SurfaceBlocksPlaced(block => SurfaceRules.SurfaceBlockOf(block, Surface))
+            new SurfaceBlocksPlaced(block => SurfaceRules.SurfaceBlockOf(block, Surface)),
+            new PipesSurfaced(Surface)
         ];
     }
 }

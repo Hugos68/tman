@@ -32,6 +32,12 @@ namespace Tman.Core.Surfaces
             [Surface.Magnet] = new(CustomMaterials + "CustomConcrete", CPlugSurface.MaterialId.TechSuperMagnetic, ModelerLook.Doomsday)
         };
 
+        public static SurfaceTarget OfItem(Surface surface)
+        {
+            var looks = BySurface[surface];
+            return new SurfaceTarget(looks.Platform, looks.Physics, looks.Look);
+        }
+
         public static SurfaceTarget Of(Surface surface, DeckFamily family)
         {
             var looks = BySurface[surface];

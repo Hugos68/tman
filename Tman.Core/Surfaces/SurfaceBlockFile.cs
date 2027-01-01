@@ -29,7 +29,7 @@ namespace Tman.Core.Surfaces
 
         public bool Invisible => Block.Surface == Surface.Invisible || Block.Surface == Surface.SeeThrough;
 
-        public string FileName => Name + (Invisible ? ItemExtension : BlockExtension);
+        public string FileName => Name + (AsItem ? ItemExtension : BlockExtension);
 
         public string Ident => $@"{RootFolder}\{Block.Surface.Name}\{Folder}\{FileName}";
 
@@ -37,9 +37,11 @@ namespace Tman.Core.Surfaces
 
         public string RecordAuthor => Author;
 
-        public string EmbeddedEntry => (Invisible ? EmbeddedItemsRoot : EmbeddedBlocksRoot) + Ident.Replace('\\', '/');
+        public string EmbeddedEntry => (AsItem ? EmbeddedItemsRoot : EmbeddedBlocksRoot) + Ident.Replace('\\', '/');
 
         public string CachePath => Path.Combine(Block.Surface.Name, Folder, FileName);
+
+        private bool AsItem => Item || Invisible;
 
         private string Folder => Item ? ItemFolder : Ground ? GroundFolder : AirFolder;
 

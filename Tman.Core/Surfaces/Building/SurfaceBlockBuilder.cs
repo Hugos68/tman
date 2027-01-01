@@ -117,7 +117,7 @@ namespace Tman.Core.Surfaces.Building
         {
             if (file.Item)
             {
-                return InvisibleItem(file);
+                return file.Invisible ? InvisibleItem(file) : SurfacedItem(file);
             }
             if (BlockInfo(file.Block.Archetype, file.Collection) is not var (infoPath, info))
             {
@@ -194,6 +194,16 @@ namespace Tman.Core.Surfaces.Building
 
         private static List<Vec3> Extent(params CPlugSurface?[] shapes) =>
             [.. shapes.Select(shape => shape?.Surf).OfType<CPlugSurface.Mesh>().SelectMany(surface => surface.Vertices ?? [])];
+
+        private byte[]? SurfacedItem(SurfaceBlockFile file)
+        {
+            if (ItemEntity(file.Block.Archetype.Id, file.Collection, file.BaseVariant) is not var (entity, dressing, _))
+            {
+                return null;
+            }
+            var parts = PrefabParts.Collect(paks, entity, Vec3.Zero, Quat.Identity);
+            return InvisibleShell(file, mesh.Merge(parts, null, SurfaceTarget.OfItem(file.Block.Surface), dressing));
+        }
 
         private byte[]? InvisibleItem(SurfaceBlockFile file)
         {
