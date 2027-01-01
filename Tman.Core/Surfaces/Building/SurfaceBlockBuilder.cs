@@ -117,7 +117,7 @@ namespace Tman.Core.Surfaces.Building
         {
             if (file.Item)
             {
-                return InvisibleItem(file);
+                return file.Invisible ? InvisibleItem(file) : SurfacedItem(file);
             }
             if (BlockInfo(file.Block.Archetype, file.Collection) is not var (infoPath, info))
             {
@@ -194,6 +194,16 @@ namespace Tman.Core.Surfaces.Building
 
         private static List<Vec3> Extent(params CPlugSurface?[] shapes) =>
             [.. shapes.Select(shape => shape?.Surf).OfType<CPlugSurface.Mesh>().SelectMany(surface => surface.Vertices ?? [])];
+
+        private byte[]? SurfacedItem(SurfaceBlockFile file)
+        {
+            if (ItemEntity(file.Block.Archetype.Id, file.Collection, file.BaseVariant) is not var (entity, dressing, _))
+            {
+                return null;
+            }
+            var parts = PrefabParts.Collect(paks, entity, Vec3.Zero, Quat.Identity);
+            return InvisibleShell(file, mesh.Merge(parts, null, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), dressing));
+        }
 
         private byte[]? InvisibleItem(SurfaceBlockFile file)
         {
@@ -420,7 +430,7 @@ namespace Tman.Core.Surfaces.Building
         private CPlugStaticObjectModel Merge(SurfaceBlockFile file, List<PrefabParts.Part> parts, string infoPath, CGameCtnBlockInfo info, int ancestor)
         {
             var family = DeckFamily.Of(file.Block.Archetype) ?? throw new InvalidOperationException($"{file.Block.Archetype.Id} is not a road kind");
-            return mesh.Merge(parts, family, SurfaceTarget.Of(file.Block.Surface, family), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
+            return mesh.Merge(parts, family, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
         }
 
         private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model)

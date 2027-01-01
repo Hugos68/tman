@@ -45,37 +45,37 @@ namespace Tman.Tests
         [Fact]
         public void EverySurfaceHasADeckLinkAndPhysicsForRoadsAndPlatforms()
         {
-            var road = DeckFamily.Of(Blocks.RoadTechStraight)!;
-            var platform = DeckFamily.Of(Blocks.PlatformTechBase)!;
-            var openRoad = DeckFamily.Of(Blocks.OpenTechRoadStraight)!;
-            Assert.False(road.IsPlatform);
-            Assert.True(platform.IsPlatform);
-            Assert.True(openRoad.IsPlatform);
+            var road = Blocks.RoadTechStraight;
+            var platform = Blocks.PlatformTechBase;
+            var openRoad = Blocks.OpenTechRoadStraight;
+            Assert.False(DeckFamily.Of(road)!.IsPlatform);
+            Assert.True(DeckFamily.Of(platform)!.IsPlatform);
+            Assert.True(DeckFamily.Of(openRoad)!.IsPlatform);
             foreach (var surface in Surface.All)
             {
-                foreach (var family in new[] { road, platform })
+                foreach (var block in new[] { road, platform })
                 {
-                    var target = SurfaceTarget.Of(surface, family);
-                    Assert.False(string.IsNullOrEmpty(target.Link));
+                    var target = SurfaceTarget.Of(surface);
+                    Assert.False(string.IsNullOrEmpty(target.Texture(block)));
                     Assert.NotEqual(CPlugSurface.MaterialId.Concrete, target.Physics);
                 }
             }
-            Assert.Equal(CPlugSurface.MaterialId.Plastic, SurfaceTarget.Of(Surface.Plastic, road).Physics);
-            Assert.Equal(CPlugSurface.MaterialId.Green, SurfaceTarget.Of(Surface.Grass, platform).Physics);
-            Assert.Equal(@"Stadium\Media\Material\PlatformTech", SurfaceTarget.Of(Surface.Road, road).Link);
+            Assert.Equal(CPlugSurface.MaterialId.Plastic, SurfaceTarget.Of(Surface.Plastic).Physics);
+            Assert.Equal(CPlugSurface.MaterialId.Green, SurfaceTarget.Of(Surface.Grass).Physics);
+            Assert.Equal(@"Stadium\Media\Material\PlatformTech", SurfaceTarget.Of(Surface.Road).Texture(road));
         }
 
         [Fact]
         public void MagnetUsesDoomsdayTintForCustomConcrete()
         {
-            var family = DeckFamily.Of(Blocks.RoadTechStraight)!;
-            var target = SurfaceTarget.Of(Surface.Magnet, family);
+            var target = SurfaceTarget.Of(Surface.Magnet);
+            var texture = target.Texture(Blocks.RoadTechStraight);
             var materials = new MergedMaterials();
-            var index = materials.IndexOf(target.Link, target.Physics, CPlugSurface.GameplayId.None, target.Look);
+            var index = materials.IndexOf(texture, target.Physics, CPlugSurface.GameplayId.None, target.Look);
             var instance = materials.ToArray()[index].MaterialUserInst!;
             var tint = Assert.Single(instance.Csts!);
 
-            Assert.Equal(@"Stadium\Media\Material_BlockCustom\CustomConcrete", target.Link);
+            Assert.Equal(@"Stadium\Media\Material_BlockCustom\CustomConcrete", texture);
             Assert.Equal(CPlugSurface.MaterialId.TechSuperMagnetic, target.Physics);
             Assert.Equal(new[] { 3, 3, 3 }, instance.CstValues);
             Assert.Equal(2, instance.TextureSizeInMeters);
@@ -139,11 +139,12 @@ namespace Tman.Tests
         [Fact]
         public void IceIsTheBobsleighDeckOnRoadsAndTheIcePlatformOnPlatformsAndOpenRoads()
         {
-            Assert.Equal(@"Stadium\Media\Material\RoadIce", SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.RoadTechStraight)!).Link);
-            Assert.Equal(@"Stadium\Media\Material\RoadIce", SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.RoadDirtStraight)!).Link);
-            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech", SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.PlatformTechBase)!).Link);
-            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech", SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.OpenTechRoadStraight)!).Link);
-            Assert.Equal(CPlugSurface.MaterialId.RoadIce, SurfaceTarget.Of(Surface.Ice, DeckFamily.Of(Blocks.PlatformTechBase)!).Physics);
+            var target = SurfaceTarget.Of(Surface.Ice);
+            Assert.Equal(@"Stadium\Media\Material\RoadIce", target.Texture(Blocks.RoadTechStraight));
+            Assert.Equal(@"Stadium\Media\Material\RoadIce", target.Texture(Blocks.RoadDirtStraight));
+            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech", target.Texture(Blocks.PlatformTechBase));
+            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech", target.Texture(Blocks.OpenTechRoadStraight));
+            Assert.Equal(CPlugSurface.MaterialId.RoadIce, target.Physics);
         }
     }
 }
