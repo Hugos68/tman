@@ -19,7 +19,7 @@ namespace Tman.Core.Alterations.Surfaces
             new BlocksReplaced(SurfaceRules.PlainOfPenalty),
             new BlocksReplaced(block => SurfaceRules.PlatformTwin(block, Surface)),
             new SurfaceBlocksPlaced(block => SurfaceRules.SurfaceBlockOf(block, Surface)),
-            new PipesSurfaced(Surface)
+            new SurfaceItemsPlaced(block => SurfaceRules.SurfaceItemOf(block, Surface))
         ];
     }
 }

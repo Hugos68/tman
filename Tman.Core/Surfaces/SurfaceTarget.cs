@@ -1,47 +1,49 @@
+using System;
 using System.Collections.Generic;
 using GBX.NET.Engines.Plug;
+using Tman.Core.Catalog;
 
 namespace Tman.Core.Surfaces
 {
-    internal sealed record SurfaceTarget(string Link, CPlugSurface.MaterialId Physics, ModelerLook? Look)
+    internal sealed record SurfaceTarget(CPlugSurface.MaterialId Physics, Func<Block, string> Texture, ModelerLook? Look)
     {
         private const string Materials = @"Stadium\Media\Material\";
         private const string CustomMaterials = @"Stadium\Media\Material_BlockCustom\";
 
         private const string Modifiers = @"Stadium\Media\Modifier\";
 
-        private sealed record Looks(string Road, string Platform, CPlugSurface.MaterialId Physics, ModelerLook? Look)
+        private static readonly Dictionary<Surface, SurfaceTarget> BySurface = new()
         {
-            public Looks(string both, CPlugSurface.MaterialId physics) : this(both, both, physics, null) { }
-
-            public Looks(string road, string platform, CPlugSurface.MaterialId physics) : this(road, platform, physics, null) { }
-
-            public Looks(string both, CPlugSurface.MaterialId physics, ModelerLook look) : this(both, both, physics, look) { }
-        }
-
-        private static readonly Dictionary<Surface, Looks> BySurface = new()
-        {
-            [Surface.Road] = new(Materials + "PlatformTech", CPlugSurface.MaterialId.Asphalt),
-            [Surface.Dirt] = new(Modifiers + @"PlatformDirt\PlatformTech", CPlugSurface.MaterialId.Dirt),
-            [Surface.Ice] = new(Materials + "RoadIce", Modifiers + @"PlatformIce\PlatformTech", CPlugSurface.MaterialId.RoadIce),
-            [Surface.Grass] = new(Modifiers + @"PlatformGrass\PlatformTech", CPlugSurface.MaterialId.Green),
-            [Surface.Plastic] = new(Modifiers + @"PlatformPlastic\PlatformTech", CPlugSurface.MaterialId.Plastic),
-            [Surface.Tarmac] = new(Materials + "RoadVista", CPlugSurface.MaterialId.Tarmac),
-            [Surface.Wood] = new(Materials + "ThemeSnowRoad", CPlugSurface.MaterialId.Wood),
-            [Surface.Metal] = new(Materials + "Structure", CPlugSurface.MaterialId.Metal),
-            [Surface.Magnet] = new(CustomMaterials + "CustomConcrete", CPlugSurface.MaterialId.TechSuperMagnetic, ModelerLook.Doomsday)
+            [Surface.Road] = new(CPlugSurface.MaterialId.Asphalt, Fixed(Materials + "PlatformTech"), null),
+            [Surface.Dirt] = new(CPlugSurface.MaterialId.Dirt, Fixed(Modifiers + @"PlatformDirt\PlatformTech"), null),
+            [Surface.Ice] = new(CPlugSurface.MaterialId.RoadIce, RoadPlatform(Materials + "RoadIce", Modifiers + @"PlatformIce\PlatformTech"), null),
+            [Surface.Grass] = new(CPlugSurface.MaterialId.Green, Fixed(Modifiers + @"PlatformGrass\PlatformTech"), null),
+            [Surface.Plastic] = new(CPlugSurface.MaterialId.Plastic, Fixed(Modifiers + @"PlatformPlastic\PlatformTech"), null),
+            [Surface.Tarmac] = new(CPlugSurface.MaterialId.Tarmac, Fixed(Materials + "RoadVista"), null),
+            [Surface.Wood] = new(CPlugSurface.MaterialId.Wood, Fixed(Materials + "ThemeSnowRoad"), null),
+            [Surface.Metal] = new(CPlugSurface.MaterialId.Metal, Fixed(Materials + "Structure"), null),
+            [Surface.Magnet] = new(CPlugSurface.MaterialId.TechSuperMagnetic, Fixed(CustomMaterials + "CustomConcrete"), ModelerLook.Doomsday)
         };
 
-        public static SurfaceTarget OfItem(Surface surface)
-        {
-            var looks = BySurface[surface];
-            return new SurfaceTarget(looks.Platform, looks.Physics, looks.Look);
-        }
+        public static SurfaceTarget Of(Surface surface) => BySurface[surface];
 
-        public static SurfaceTarget Of(Surface surface, DeckFamily family)
+        private static Func<Block, string> Fixed(string texture) => _ => texture;
+
+        private static Func<Block, string> RoadPlatform(string road, string platform) => block =>
         {
-            var looks = BySurface[surface];
-            return new SurfaceTarget(family.IsPlatform ? looks.Platform : looks.Road, looks.Physics, looks.Look);
-        }
+            if (DeckFamily.Of(block) is { } family)
+            {
+                return family.IsPlatform ? platform : road;
+            }
+            if (block.Id.Contains("Platform", System.StringComparison.Ordinal))
+            {
+                return platform;
+            }
+            if (block.Id.Contains("Road", System.StringComparison.Ordinal))
+            {
+                return road;
+            }
+            return platform;
+        };
     }
 }

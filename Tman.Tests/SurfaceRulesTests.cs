@@ -22,6 +22,38 @@ namespace Tman.Tests
             Assert.Null(SurfaceRules.PlainOfPenalty(Blocks.RoadTechStraight));
         }
 
+        [Theory]
+        [InlineData(true, false, true)]
+        [InlineData(false, true, true)]
+        [InlineData(false, false, false)]
+        public void ItemSurfaceChangesOnlyGameplayOrDrivableMaterials(bool gameplayCollision, bool drivable, bool expected)
+        {
+            Assert.Equal(expected, SurfaceRules.ShouldSurfaceItem(gameplayCollision, drivable));
+        }
+
+        [Fact]
+        public void SurfaceTargetsAreSelectedFromTheRegisteredItemFamilies()
+        {
+            Assert.Null(SurfaceRules.SurfaceItemOf(Blocks.RoadTechStraight, Surface.Grass));
+            Assert.Equal(new SurfaceBlock(Surface.Grass, Block.Unlisted("InflatableTubeStraight")),
+                SurfaceRules.SurfaceItemOf(Block.Unlisted("InflatableTubeStraight"), Surface.Grass));
+            Assert.Equal(new SurfaceBlock(Surface.Grass, Block.Unlisted("InflatableMat4mToTube6mFlat")),
+                SurfaceRules.SurfaceItemOf(Block.Unlisted("InflatableMat4mToTube6mFlat"), Surface.Grass));
+            Assert.Null(SurfaceRules.SurfaceItemOf(Block.Unlisted("InflatableMat0To1mSlopeStraight1x1NoTube"), Surface.Grass));
+            Assert.Null(SurfaceRules.SurfaceItemOf(Block.Unlisted("Bush"), Surface.Grass));
+        }
+
+        [Fact]
+        public void SurfaceTargetUsesTheSourceBlockToChooseRoadOrPlatformLook()
+        {
+            Assert.Equal(@"Stadium\Media\Material\RoadIce",
+                SurfaceTarget.Of(Surface.Ice).Texture(Block.Unlisted("RoadWidget")));
+            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech",
+                SurfaceTarget.Of(Surface.Ice).Texture(Block.Unlisted("PlatformWidget")));
+            Assert.Equal(@"Stadium\Media\Modifier\PlatformIce\PlatformTech",
+                SurfaceTarget.Of(Surface.Ice).Texture(Block.Unlisted("InflatableTubeStraight")));
+        }
+
         [Fact]
         public void PlatformsSwitchFamilyAndKeepTheirShape()
         {
