@@ -5,6 +5,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Generated catalog of the game's items and their naming lookup tables.
+    /// </summary>
     internal static class Items
     {
         public static readonly Item Bush = new("Bush", "Nadeo", null, Collections.RedIsland | Collections.WhiteShore, Waypoint.None, 9, new Vec3(3.450f, 2.361f, 3.450f), null);

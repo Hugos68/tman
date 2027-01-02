@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Derives the game's naming conventions and twin tables from catalog identifiers.
+    /// </summary>
     internal static partial class NamingRules
     {
         private const string Penalty = "Penalty";

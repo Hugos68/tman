@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using Tman.Core.Alterations.Steps;
-using Tman.Core.Alterations.Steps.Waypoints;
 using Tman.Core.Catalog;
 using Tman.Core.Maps;
 using Tman.Core.Maps.Geometry;
@@ -10,15 +8,12 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Finishes
 {
-    internal sealed class GroundClippers : StandardAlteration
+    /// <summary>
+    /// Alteration that places a finish slab just beneath the ground.
+    /// </summary>
+    internal sealed class GroundClippers : FinishAlteration
     {
         protected override string DisplayName => "Ground Clippers";
-
-        protected override IEnumerable<Alteration> Steps =>
-        [
-            new PlacementsRemoved(placement => placement.IsFinish),
-            new CheckpointsCleaned()
-        ];
 
         private static readonly Dictionary<Collections, (Block[] Tiles, float Bed)> Floors = new()
         {

@@ -7,8 +7,17 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Removes validation and lightmap data and adjusts water and ocean chunks.
+    /// </summary>
     public sealed partial class Map
     {
+        private const string NoTime = "-1";
+
+        private const string Unvalidated = "0";
+
+        private static readonly string[] ValidationTimes = ["bronze", "silver", "gold", "authortime"];
+
         internal void RemoveValidation()
         {
             var gbx = Challenge;
@@ -20,10 +29,10 @@ namespace Tman.Core.Maps
             if (gbx.Xml is not null)
             {
                 var header = XElement.Parse(gbx.Xml);
-                header.Element("desc")?.SetAttributeValue("validated", "0");
-                foreach (var time in new[] { "bronze", "silver", "gold", "authortime" })
+                header.Element("desc")?.SetAttributeValue("validated", Unvalidated);
+                foreach (var time in ValidationTimes)
                 {
-                    header.Element("times")?.SetAttributeValue(time, "-1");
+                    header.Element("times")?.SetAttributeValue(time, NoTime);
                 }
                 gbx.Xml = header.ToString(SaveOptions.DisableFormatting);
             }
@@ -71,6 +80,7 @@ namespace Tman.Core.Maps
 
         private int Depth => (int)Challenge.Size.Z;
 
+        // ZoneGenealogy is stored as a flat row-major grid of map columns.
         private CGameCtnZoneGenealogy? Column(Int3 cell) => Challenge.ZoneGenealogy?.ElementAtOrDefault(cell.X * Depth + cell.Z);
 
         internal void RemoveLightmap()

@@ -6,6 +6,9 @@ using System.Text.Json;
 
 namespace Tman.Paks.Installations
 {
+    /// <summary>
+    /// Finds Trackmania installations under the Epic Games library.
+    /// </summary>
     internal static class EpicInstalls
     {
         private const string ManifestsFolder = @"Epic\EpicGamesLauncher\Data\Manifests";

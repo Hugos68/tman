@@ -7,6 +7,9 @@ using Tman.Core.Maps;
 
 namespace Tman.Interface
 {
+    /// <summary>
+    /// Applies an alteration to a set of maps in parallel, reporting progress.
+    /// </summary>
     public static class Batch
     {
         public static async Task RunAsync(AlterationPipeline pipeline, string alterationName, MapPaths paths, Action<int, int, string> progress, CancellationToken cancellationToken)

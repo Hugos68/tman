@@ -3,6 +3,9 @@ using GBX.NET;
 
 namespace Tman.Paks
 {
+    /// <summary>
+    /// Reads files from the game's pak archives.
+    /// </summary>
     public interface IPakStore
     {
         string Directory { get; }

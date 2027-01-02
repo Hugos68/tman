@@ -4,6 +4,9 @@ using Tman.Core.Maps;
 
 namespace Tman.Core.Alterations
 {
+    /// <summary>
+    /// Base class for a single transformation step applied to a map, including pre-applied steps and UID regeneration.
+    /// </summary>
     internal abstract class Alteration
     {
         protected virtual IEnumerable<Alteration> PreappliedAlterations => [];

@@ -5,6 +5,9 @@ using MathNet.Numerics.LinearAlgebra.Double;
 
 namespace Tman.Core.Maps.Geometry
 {
+    /// <summary>
+    /// Integer cell coordinates on the map grid with direction offsets.
+    /// </summary>
     internal sealed class Position(Vec3? coords, Vec3? yawPitchRoll)
     {
         public Vec3 Coords { get; set; } = coords ?? Vec3.Zero;

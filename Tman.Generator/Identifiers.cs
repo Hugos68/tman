@@ -5,6 +5,9 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Turns game identifiers into valid C# field names without collisions.
+    /// </summary>
     internal sealed class Identifiers
     {
         private const char Replacement = '_';

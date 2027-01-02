@@ -7,6 +7,9 @@ using Microsoft.Win32;
 
 namespace Tman.Paks.Installations
 {
+    /// <summary>
+    /// Finds Trackmania installations under Ubisoft Connect.
+    /// </summary>
     internal static class UbisoftInstalls
     {
         private const string InstallsKey = @"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs";

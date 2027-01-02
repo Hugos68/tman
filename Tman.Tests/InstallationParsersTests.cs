@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Tman.Tests
 {
-    public class InstallationsTests
+    /// <summary>
+    /// Tests for parsing game installation metadata from store libraries and manifests.
+    /// </summary>
+    public class InstallationParsersTests
     {
         [Fact]
         public void SteamLibraryFoldersListEveryLibraryPath()
@@ -29,6 +32,11 @@ namespace Tman.Tests
         public void EpicManifestsNameTheInstallLocation()
         {
             Assert.Equal(@"D:\Games\Trackmania", EpicInstalls.InstallLocation("""{"FormatVersion": 0, "DisplayName": "Trackmania", "InstallLocation": "D:\\Games\\Trackmania"}"""));
+        }
+
+        [Fact]
+        public void EpicManifestsWithoutAnInstallLocationYieldNull()
+        {
             Assert.Null(EpicInstalls.InstallLocation("""{"FormatVersion": 0}"""));
         }
     }

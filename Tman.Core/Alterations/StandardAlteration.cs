@@ -3,6 +3,9 @@ using Tman.Core.Alterations.Steps;
 
 namespace Tman.Core.Alterations
 {
+    /// <summary>
+    /// Base class for user-facing alterations: strips validation and lightmap, runs steps, appends the alteration name.
+    /// </summary>
     internal abstract class StandardAlteration : Alteration
     {
         protected abstract string DisplayName { get; }

@@ -4,6 +4,9 @@ using Tman.Core.Alterations.Steps;
 
 namespace Tman.Core.Alterations.Cars
 {
+    /// <summary>
+    /// Alteration that makes the map drive with the Desert car.
+    /// </summary>
     internal sealed class CarDesert : StandardAlteration
     {
         protected override string DisplayName => "Desert Car";

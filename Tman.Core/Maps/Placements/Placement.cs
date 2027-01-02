@@ -8,6 +8,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Maps.Placements
 {
+    /// <summary>
+    /// A block or item placed in a map, with its model, cell, direction, variant and pose.
+    /// </summary>
     internal sealed class Placement
     {
         private const int ItemVariantShift = 8;

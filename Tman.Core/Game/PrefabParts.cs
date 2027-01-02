@@ -6,8 +6,14 @@ using Tman.Paks;
 
 namespace Tman.Core.Game
 {
+    /// <summary>
+    /// Flattens a game prefab into placed static objects with their transforms.
+    /// </summary>
     internal static class PrefabParts
     {
+        /// <summary>
+        /// One static object extracted from a prefab, with its owner file and world transform.
+        /// </summary>
         public sealed record Part(CPlugStaticObjectModel Model, Gbx Owner, string OwnerPath, Vec3 Position, Quat Rotation);
 
         public static List<Part> Collect(IPakStore store, string prefabPath, Vec3 position, Quat rotation)

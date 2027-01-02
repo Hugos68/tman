@@ -10,6 +10,9 @@ using Tman.Core.Surfaces;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that hides baked clip blocks without changing their collision.
+    /// </summary>
     internal sealed class BakedClipsMadeInvisible(Surface surface) : Alteration
     {
         private const string Special = "Special";

@@ -5,6 +5,9 @@ using Tman.Paks;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Development tool entry point that regenerates the game catalog from the pak files.
+    /// </summary>
     internal class Program
     {
         private static int Main(string[] args)

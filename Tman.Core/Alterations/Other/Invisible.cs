@@ -5,6 +5,9 @@ using Tman.Core.Surfaces;
 
 namespace Tman.Core.Alterations.Other
 {
+    /// <summary>
+    /// Alteration that hides everything except the route's waypoints while keeping collision and materials.
+    /// </summary>
     internal sealed class Invisible : StandardAlteration
     {
         protected override string DisplayName => "Invisible";

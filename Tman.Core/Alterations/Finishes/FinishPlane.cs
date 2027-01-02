@@ -6,6 +6,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Alterations.Finishes
 {
+    /// <summary>
+    /// Places an invisible finish item spanning a set of floor boxes.
+    /// </summary>
     internal static class FinishPlane
     {
         private const string Template = "FinishPlane.Item.Gbx";

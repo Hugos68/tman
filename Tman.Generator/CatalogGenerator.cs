@@ -12,6 +12,9 @@ using Tman.Paks;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Generated catalog input describing one game block.
+    /// </summary>
     internal sealed record BlockRow(string Id, int SizeX, int SizeZ, List<(int X, int Z)>? Cells, int Collections, int? Waypoint, bool Ground, bool Air, int Variants)
     {
         public int Collections { get; set; } = Collections;
@@ -20,16 +23,28 @@ namespace Tman.Generator
         public int Variants { get; set; } = Variants;
     }
 
+    /// <summary>
+    /// Generated catalog input describing one game item.
+    /// </summary>
     internal sealed record ItemRow(string Id, string Author, string? Path, int Collections, int? Waypoint, int Variants, Vec3 Size, Ident? Ident)
     {
         public int Collections { get; set; } = Collections;
         public int Variants { get; set; } = Variants;
     }
 
+    /// <summary>
+    /// Lookup tables derived from the game's block names.
+    /// </summary>
     internal sealed record BlockTables(List<(string Name, int Kind, string Twin, bool HalfTurned)> Families, SortedDictionary<string, string> PlainOfPenalty, SortedDictionary<string, string> PlatformFamilyOf, SortedDictionary<(string Block, string Family), string> PlatformTwins);
 
+    /// <summary>
+    /// Lookup tables derived from the game's item names.
+    /// </summary>
     internal sealed record ItemTables(List<(string Name, int Kind, string Twin, bool HalfTurned)> Families, SortedDictionary<(string Item, string Gate), string> SpecialGates, SortedDictionary<(string Item, string Collection), string> Skinned);
 
+    /// <summary>
+    /// Reads the game's pak files and emits the catalog source files.
+    /// </summary>
     internal static class CatalogGenerator
     {
         private static readonly string[] VariantExtensions = [".prefab.gbx", ".staticobject.gbx", ".vegettreemodel.gbx"];
@@ -64,7 +79,15 @@ namespace Tman.Generator
             }
         }
 
-        private static readonly (int Kind, string Token)[] KindTokens = [(0, "Start"), (1, "Finish"), (2, "Checkpoint"), (4, "Multilap")];
+        private const int BlockWaypointChunkId = 0x0304E026;
+
+        private const int ItemWaypointChunkId = 0x2E00201F;
+
+        private static readonly byte[] WaypointChunkSignature = [0x1F, 0x20, 0x00, 0x2E];
+
+        private const int MaxWaypointChunkVersion = 20;
+
+        private const int MaxWaypointKind = 5;
 
         public static List<(string Name, int Kind, string Twin, bool HalfTurned)> Families(IReadOnlyDictionary<string, int?> waypoints, bool gates)
         {
@@ -72,15 +95,15 @@ namespace Tman.Generator
             bool Is(string name, int kind) => waypoints.TryGetValue(name, out var w) && w == kind;
             foreach (var (name, waypoint) in waypoints.OrderBy(kv => kv.Key, StringComparer.Ordinal))
             {
-                if (waypoint is null || KindTokens.All(k => k.Kind != waypoint))
+                if (waypoint is null || WaypointKinds.NameTokens.All(k => k.Kind != waypoint))
                 {
                     continue;
                 }
-                var own = KindTokens.First(k => k.Kind == waypoint).Token;
+                var own = WaypointKinds.NameTokens.First(k => k.Kind == waypoint).Name;
                 var at = name.IndexOf(own, StringComparison.Ordinal);
                 var sideGate = gates ? Regex.Match(name, "^Gate(Start|Checkpoint|Multilap)(Left|Right)([0-9]+)m$") : Match.Empty;
                 var finishGate = gates ? Regex.Match(name, "^GateFinish([0-9]+)m$") : Match.Empty;
-                foreach (var (kind, token) in KindTokens)
+                foreach (var (kind, token) in WaypointKinds.NameTokens)
                 {
                     if (kind == waypoint)
                     {
@@ -90,8 +113,8 @@ namespace Tman.Generator
                     var halfTurned = false;
                     if (twin is null || !Is(twin, kind))
                     {
-                        twin = finishGate.Success ? $"Gate{token}Right{finishGate.Groups[1].Value}m" : sideGate.Success && kind == 1 ? $"GateFinish{sideGate.Groups[3].Value}m" : null;
-                        halfTurned = sideGate.Success && kind == 1 && sideGate.Groups[2].Value == "Left";
+                        twin = finishGate.Success ? $"Gate{token}Right{finishGate.Groups[1].Value}m" : sideGate.Success && kind == WaypointKinds.Finish ? $"GateFinish{sideGate.Groups[3].Value}m" : null;
+                        halfTurned = sideGate.Success && kind == WaypointKinds.Finish && sideGate.Groups[2].Value == "Left";
                     }
                     if (twin is not null && Is(twin, kind))
                     {
@@ -143,7 +166,7 @@ namespace Tman.Generator
                 var (size, cells) = ground ?? air ?? ((1, 1), [(0, 0)]);
                 var full = cells.Count >= size.Item1 * size.Item2;
                 var variants = Has(info.VariantBaseGround) + Has(info.VariantBaseAir) + (info.AdditionalVariantsGround ?? []).Sum(Has) + (info.AdditionalVariantsAir ?? []).Sum(Has);
-                int? waypoint = info.Chunks.Any(c => c.Id == 0x0304E026) ? (int)info.WayPointType : null;
+                int? waypoint = info.Chunks.Any(c => c.Id == BlockWaypointChunkId) ? (int)info.WayPointType : null;
                 var row = new BlockRow(name, size.Item1, size.Item2, full ? null : cells, bit, waypoint, ground is not null, air is not null, variants);
                 if (blocks.TryGetValue(name, out var existing))
                 {
@@ -226,7 +249,7 @@ namespace Tman.Generator
         {
             if (gbx?.Node is CGameItemModel item)
             {
-                return item.Chunks.Any(c => c.Id == 0x2E00201F) ? (int)item.WaypointType : null;
+                return item.Chunks.Any(c => c.Id == ItemWaypointChunkId) ? (int)item.WaypointType : null;
             }
             return FindWaypoint(store.ReadDecompressed(logical));
         }
@@ -237,14 +260,14 @@ namespace Tman.Generator
             {
                 return null;
             }
-            var position = bytes.AsSpan().IndexOf(new byte[] { 0x1F, 0x20, 0x00, 0x2E });
+            var position = bytes.AsSpan().IndexOf(WaypointChunkSignature);
             if (position < 0 || position + 12 > bytes.Length)
             {
                 return null;
             }
             var version = BitConverter.ToUInt32(bytes, position + 4);
             var type = BitConverter.ToUInt32(bytes, position + 8);
-            return version <= 20 && type <= 5 ? (int)type : null;
+            return version <= MaxWaypointChunkVersion && type <= MaxWaypointKind ? (int)type : null;
         }
 
         public static List<ItemRow> Custom(string projectRoot, string subdirectory)
@@ -268,6 +291,7 @@ namespace Tman.Generator
                 var size = new Vec3(0, 0, 0);
                 var header = Gbx.ParseHeaderNode<CGameItemModel>(path).Ident;
                 CGameItemModel? item = null;
+                // Older custom editor items can fail to parse; fall back to scanning the raw chunk bytes.
                 try
                 {
                     item = Gbx.ParseNode<CGameItemModel>(path);
@@ -277,7 +301,7 @@ namespace Tman.Generator
                 }
                 if (item is not null)
                 {
-                    waypoint = item.Chunks.Any(c => c.Id == 0x2E00201F) ? (int)item.WaypointType : null;
+                    waypoint = item.Chunks.Any(c => c.Id == ItemWaypointChunkId) ? (int)item.WaypointType : null;
                     size = CustomSize(item);
                 }
                 else
@@ -306,28 +330,7 @@ namespace Tman.Generator
 
         private static Vec3 CustomSize(CGameItemModel item)
         {
-            float lx = float.PositiveInfinity, ly = float.PositiveInfinity, lz = float.PositiveInfinity;
-            float hx = float.NegativeInfinity, hy = float.NegativeInfinity, hz = float.NegativeInfinity;
-            void Point(Vec3 p)
-            {
-                lx = MathF.Min(lx, p.X); ly = MathF.Min(ly, p.Y); lz = MathF.Min(lz, p.Z);
-                hx = MathF.Max(hx, p.X); hy = MathF.Max(hy, p.Y); hz = MathF.Max(hz, p.Z);
-            }
-            void Box(float x, float y, float z, float x2, float y2, float z2)
-            {
-                Point(new Vec3(x, y, z));
-                Point(new Vec3(x2, y2, z2));
-            }
-            void Surf(CPlugSurface? surface)
-            {
-                if (surface?.Surf is CPlugSurface.Mesh mesh && mesh.Vertices is { Length: > 0 })
-                {
-                    foreach (var v in mesh.Vertices)
-                    {
-                        Point(v);
-                    }
-                }
-            }
+            var bounds = new Bounds();
             if (item.EntityModelEdition is CGameCommonItemEntityModelEdition edition && edition.MeshCrystal is { } crystal)
             {
                 foreach (var layer in crystal.Layers)
@@ -340,7 +343,7 @@ namespace Tman.Generator
                     };
                     foreach (var p in positions ?? [])
                     {
-                        Point(p);
+                        bounds.Point(p);
                     }
                 }
             }
@@ -349,12 +352,20 @@ namespace Tman.Generator
                 foreach (var visual in entity.StaticObject?.Mesh?.Visuals ?? [])
                 {
                     var b = visual.BoundingBox;
-                    Box(b.X - b.X2, b.Y - b.Y2, b.Z - b.Z2, b.X + b.X2, b.Y + b.Y2, b.Z + b.Z2);
+                    bounds.Box(new Vec3(b.X - b.X2, b.Y - b.Y2, b.Z - b.Z2), new Vec3(b.X + b.X2, b.Y + b.Y2, b.Z + b.Z2));
                 }
-                Surf(entity.StaticObject?.Shape);
-                Surf(entity.TriggerShape as CPlugSurface);
+                foreach (var surface in new[] { entity.StaticObject?.Shape, entity.TriggerShape as CPlugSurface })
+                {
+                    if (surface?.Surf is CPlugSurface.Mesh mesh)
+                    {
+                        foreach (var vertex in mesh.Vertices ?? [])
+                        {
+                            bounds.Point(vertex);
+                        }
+                    }
+                }
             }
-            return float.IsFinite(lx) ? new Vec3(hx - lx, hy - ly, hz - lz) : new Vec3(0, 0, 0);
+            return bounds.Size ?? Vec3.Zero;
         }
     }
 }

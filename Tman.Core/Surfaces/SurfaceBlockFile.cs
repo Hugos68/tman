@@ -3,6 +3,9 @@ using Tman.Core.Catalog;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// File name and record name conventions for a built surface block.
+    /// </summary>
     internal sealed record SurfaceBlockFile(SurfaceBlock Block, bool Ground, int AdditionalVariant, int BaseVariant, Collections Collection, bool Item = false)
     {
         private const string Author = "tman (author:tman)";

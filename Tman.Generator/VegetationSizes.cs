@@ -4,6 +4,9 @@ using GBX.NET;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Measures vegetation geometry sizes from the game's files.
+    /// </summary>
     internal static class VegetationSizes
     {
         // sizes (2r, h, 2r) of the vegetation models measured by mapgeom csgen from the pak VegetTreeModel files, which GBX.NET.PAK 2.4.4 cannot decode

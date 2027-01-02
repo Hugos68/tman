@@ -2,6 +2,9 @@ using GBX.NET;
 
 namespace Tman.Core.Maps.Geometry
 {
+    /// <summary>
+    /// Helpers for rotating and offsetting cardinal directions.
+    /// </summary>
     internal static class DirectionExtensions
     {
         public static Direction Turn(this Direction direction, DirectionOffset offset) =>

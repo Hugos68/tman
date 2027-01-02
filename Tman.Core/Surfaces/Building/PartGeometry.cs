@@ -6,6 +6,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Extracts the visual meshes and collision shapes of a prefab part.
+    /// </summary>
     internal sealed class PartGeometry(IPakStore paks, GameMaterials materials)
     {
         public CPlugSolid2Model Solid(PrefabParts.Part part) =>

@@ -6,6 +6,9 @@ using Tman.Core.Surfaces.Building;
 
 namespace Tman.Core
 {
+    /// <summary>
+    /// Registers tman's core services and alterations on a dependency injection container.
+    /// </summary>
     public static class ServiceCollectionExtensions
     {
         public static IServiceCollection AddTman(this IServiceCollection services)

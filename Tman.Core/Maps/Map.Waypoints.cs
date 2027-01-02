@@ -8,9 +8,14 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Manages waypoint properties and checkpoint links.
+    /// </summary>
     public sealed partial class Map
     {
         private const string LinkedCheckpointTag = "LinkedCheckpoint";
+
+        private const int WaypointPropertyVersion = 2;
 
         private static readonly Dictionary<Waypoint, string> Tags = new()
         {
@@ -49,7 +54,7 @@ namespace Tman.Core.Maps
             if (property is null)
             {
                 property = new CGameWaypointSpecialProperty();
-                property.CreateChunk<CGameWaypointSpecialProperty.Chunk2E009000>().Version = 2;
+                property.CreateChunk<CGameWaypointSpecialProperty.Chunk2E009000>().Version = WaypointPropertyVersion;
                 property.CreateChunk<CGameWaypointSpecialProperty.Chunk2E009001>();
             }
             property.Tag = Tags[kind];

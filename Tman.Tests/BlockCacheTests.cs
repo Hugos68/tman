@@ -7,10 +7,13 @@ using Xunit;
 
 namespace Tman.Tests
 {
+    /// <summary>
+    /// Tests for built surface block caching and file naming.
+    /// </summary>
     public class BlockCacheTests
     {
         [Fact]
-        public void TheMemoryCacheReturnsWhatWasWrittenAndNothingElse()
+        public void MemoryCacheReturnsOnlyWhatWasWritten()
         {
             var cache = new MemoryBlockCache();
             Assert.Null(cache.Read("a"));
@@ -20,7 +23,7 @@ namespace Tman.Tests
         }
 
         [Fact]
-        public void TheFileCacheKeepsBlocksUnderAStampOfThePaksAndTheBuild()
+        public void FileCacheKeysBlocksUnderAPakAndBuildStamp()
         {
             var root = Directory.CreateTempSubdirectory("tman-tests").FullName;
             try
@@ -44,6 +47,9 @@ namespace Tman.Tests
             }
         }
 
+        /// <summary>
+        /// Fake pak store used by cache tests to supply directory entries only.
+        /// </summary>
         private sealed class DirectoryOnlyPaks(string directory) : IPakStore
         {
             public string Directory => directory;

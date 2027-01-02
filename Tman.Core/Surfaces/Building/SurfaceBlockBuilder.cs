@@ -17,6 +17,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Builds custom surface blocks from the game's paks using a modeler item template.
+    /// </summary>
     internal sealed class SurfaceBlockBuilder(IPakStore paks, IAssets assets, GameMaterials materials, SurfaceBlockMesh mesh, ILogger<SurfaceBlockBuilder> logger)
     {
         private const string Template = "SurfaceBlock.Block.Gbx";
@@ -77,35 +80,33 @@ namespace Tman.Core.Surfaces.Building
 
         public byte[]? Build(SurfaceBlockFile file)
         {
-            try
-            {
-                var stopwatch = Stopwatch.StartNew();
-                var bytes = BuildUnchecked(file);
-                logger.LogDebug("Built {Block} ({Size} bytes) in {Elapsed} ms", file.Name, bytes?.Length ?? 0, stopwatch.ElapsedMilliseconds);
-                return bytes;
-            }
-            catch (Exception exception) when (exception is not InvalidOperationException)
-            {
-                throw new InvalidOperationException($"Cannot build {file.FileName}: {exception.Message}", exception);
-            }
+            var stopwatch = Stopwatch.StartNew();
+            var bytes = Guard(file, () => BuildUnchecked(file));
+            logger.LogDebug("Built {Block} ({Size} bytes) in {Elapsed} ms", file.Name, bytes?.Length ?? 0, stopwatch.ElapsedMilliseconds);
+            return bytes;
         }
 
-        public byte[]? BuildCustomItem(SurfaceBlockFile file, byte[] item)
+        public byte[]? BuildCustomItem(SurfaceBlockFile file, byte[] item) => Guard(file, () =>
+        {
+            using var stream = new MemoryStream(item);
+            var gbx = Gbx.Parse<CGameItemModel>(stream);
+            if (file.Invisible && gbx.Node.EntityModel is CPlugPrefab prefab)
+            {
+                return InvisibleCustomPrefab(file, gbx, prefab);
+            }
+            if (gbx.Node.EntityModel is not CGameCommonItemEntityModel { StaticObject: CPlugStaticObjectModel model })
+            {
+                return null;
+            }
+            var parts = new List<PrefabParts.Part> { new(model, gbx, file.Ident, Vec3.Zero, Quat.Identity) };
+            return mesh.Collision(parts, null) is { Shape: not null } collision ? InvisibleShell(file, Shown(file, collision, parts)) : [];
+        });
+
+        private static byte[]? Guard(SurfaceBlockFile file, Func<byte[]?> build)
         {
             try
             {
-                using var stream = new MemoryStream(item);
-                var gbx = Gbx.Parse<CGameItemModel>(stream);
-                if (file.Invisible && gbx.Node.EntityModel is CPlugPrefab prefab)
-                {
-                    return InvisibleCustomPrefab(file, gbx, prefab);
-                }
-                if (gbx.Node.EntityModel is not CGameCommonItemEntityModel { StaticObject: CPlugStaticObjectModel model })
-                {
-                    return null;
-                }
-                var parts = new List<PrefabParts.Part> { new(model, gbx, file.Ident, Vec3.Zero, Quat.Identity) };
-                return mesh.Collision(parts, null) is { Shape: not null } collision ? InvisibleShell(file, Shown(file, collision, parts)) : [];
+                return build();
             }
             catch (Exception exception) when (exception is not InvalidOperationException)
             {
@@ -309,8 +310,7 @@ namespace Tman.Core.Surfaces.Building
             var staticShape = Load(dyna.StaticShape, dyna.References.StaticShape.File);
             copy.DynaShape = dynaShape is null ? null : mesh.InlineSurface(dynaShape, owner, path, dressing, CollisionMaterial());
             copy.StaticShape = staticShape is null ? null : mesh.InlineSurface(staticShape, owner, path, dressing, CollisionMaterial());
-            var extent = new[] { dynaShape, staticShape }.Select(shape => shape?.Surf).OfType<CPlugSurface.Mesh>().SelectMany(surface => surface.Vertices ?? []).ToList();
-            copy.Mesh = mesh.InvisibleSolid(solid, extent);
+            copy.Mesh = mesh.InvisibleSolid(solid, Extent(dynaShape, staticShape));
             return copy;
         }
 
@@ -353,23 +353,12 @@ namespace Tman.Core.Surfaces.Building
             return index;
         }
 
-        private byte[] InvisiblePrefabShell(SurfaceBlockFile file, CPlugPrefab prefab)
-        {
-            using var template = assets.Open(Assets.Template(InvisibleTemplate));
-            var item = Gbx.Parse<CGameItemModel>(template);
-            item.Node.Ident = new Ident(file.Ident, CollectionIds.Of(file.Collection), file.RecordAuthor);
-            item.Node.Name = file.Name;
-            item.Node.PageName = file.Block.Archetype.Id;
-            item.Node.Description = file.Block.Name;
-            item.Node.EntityModel = prefab;
-            using var stream = new MemoryStream();
-            item.Save(stream);
-            return stream.ToArray();
-        }
+        private byte[] InvisiblePrefabShell(SurfaceBlockFile file, CPlugPrefab prefab) =>
+            ItemShell(file, InvisibleTemplate, node => node.EntityModel = prefab);
 
         private (string Entity, MaterialDressing Dressing, IReadOnlyDictionary<string, string> Skin)? ItemEntity(string id, Collections collection, int variant)
         {
-            foreach (var environment in collection == Collections.Stadium ? [StadiumFolder] : new[] { collection.ToString(), StadiumFolder })
+            foreach (var environment in Environments(collection))
             {
                 if (!items.Value.TryGetValue(PakPath.Join(environment, id), out var path) || paks.Open(path) is not { } gbx)
                 {
@@ -433,54 +422,52 @@ namespace Tman.Core.Surfaces.Building
             return mesh.Merge(parts, family, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
         }
 
-        private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model)
+        private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model) =>
+            ItemShell(file, InvisibleTemplate, node => ((CGameCommonItemEntityModel)node.EntityModel!).StaticObject = model);
+
+        private byte[] Shell(SurfaceBlockFile file, CGameCtnBlockInfo info, CGameCtnBlockInfoVariant variant, CPlugStaticObjectModel model, string infoPath, int ancestor) =>
+            ItemShell(file, Template, node =>
+            {
+                var collection = CollectionIds.Of(file.Collection);
+                node.IconWebP = info.IconWebP;
+                node.WaypointType = (CGameItemModel.EWaypointType)info.WayPointType;
+                var edition = (CGameBlockItem)node.EntityModelEdition!;
+                edition.ArchetypeBlockInfoId = file.Block.Archetype.Id;
+                edition.ArchetypeBlockInfoCollectionId = collection;
+                var properties = new CGameBlockItem.MobilProperties { Flags = StaticObjectFlag, StaticObject = model };
+                if (info.WayPointType != CGameCtnBlockInfo.EWayPointType.None)
+                {
+                    if (TriggerShapeFile(variant) is { } triggerFile && PakStore.Logical(infoPath, ancestor, triggerFile.FilePath) is var triggerPath && paks.Open(triggerPath) is { Node: CPlugSurface trigger } triggerGbx)
+                    {
+                        properties.Shape = mesh.TriggerShape(trigger, triggerGbx, triggerPath);
+                        properties.Flags |= TriggerFlag;
+                    }
+                    if (SpawnBox(variant) is { } spawn && spawn != default)
+                    {
+                        properties.U01 = spawn;
+                        properties.Flags |= SpawnFlag;
+                    }
+                }
+                edition.CustomizedVariants[0] = new CGameBlockItem.Mobil { Id = SurfaceBlockKey.Of(file.Ground, file.AdditionalVariant), Properties = properties };
+            });
+
+        private byte[] ItemShell(SurfaceBlockFile file, string template, Action<CGameItemModel> customize)
         {
-            using var template = assets.Open(Assets.Template(InvisibleTemplate));
-            var item = Gbx.Parse<CGameItemModel>(template);
+            using var source = assets.Open(Assets.Template(template));
+            var item = Gbx.Parse<CGameItemModel>(source);
             item.Node.Ident = new Ident(file.Ident, CollectionIds.Of(file.Collection), file.RecordAuthor);
             item.Node.Name = file.Name;
             item.Node.PageName = file.Block.Archetype.Id;
             item.Node.Description = file.Block.Name;
-            ((CGameCommonItemEntityModel)item.Node.EntityModel!).StaticObject = model;
+            customize(item.Node);
             using var stream = new MemoryStream();
             item.Save(stream);
             return stream.ToArray();
         }
 
-        private byte[] Shell(SurfaceBlockFile file, CGameCtnBlockInfo info, CGameCtnBlockInfoVariant variant, CPlugStaticObjectModel model, string infoPath, int ancestor)
-        {
-            using var template = assets.Open(Assets.Template(Template));
-            var item = Gbx.Parse<CGameItemModel>(template);
-            var collection = CollectionIds.Of(file.Collection);
-            item.Node.Ident = new Ident(file.Ident, collection, file.RecordAuthor);
-            item.Node.Name = file.Name;
-            item.Node.PageName = file.Block.Archetype.Id;
-            item.Node.Description = file.Block.Name;
-            item.Node.IconWebP = info.IconWebP;
-            item.Node.WaypointType = (CGameItemModel.EWaypointType)info.WayPointType;
-            var edition = (CGameBlockItem)item.Node.EntityModelEdition!;
-            edition.ArchetypeBlockInfoId = file.Block.Archetype.Id;
-            edition.ArchetypeBlockInfoCollectionId = collection;
-            var properties = new CGameBlockItem.MobilProperties { Flags = StaticObjectFlag, StaticObject = model };
-            if (info.WayPointType != CGameCtnBlockInfo.EWayPointType.None)
-            {
-                if (TriggerShapeFile(variant) is { } triggerFile && paks.Open(PakStore.Logical(infoPath, ancestor, triggerFile.FilePath)) is { Node: CPlugSurface trigger } triggerGbx)
-                {
-                    properties.Shape = mesh.TriggerShape(trigger, triggerGbx, PakStore.Logical(infoPath, ancestor, triggerFile.FilePath));
-                    properties.Flags |= TriggerFlag;
-                }
-                if (SpawnBox(variant) is { } spawn && spawn != default)
-                {
-                    properties.U01 = spawn;
-                    properties.Flags |= SpawnFlag;
-                }
-            }
-            edition.CustomizedVariants[0] = new CGameBlockItem.Mobil { Id = SurfaceBlockKey.Of(file.Ground, file.AdditionalVariant), Properties = properties };
-            using var stream = new MemoryStream();
-            item.Save(stream);
-            return stream.ToArray();
-        }
-
+        /// <summary>
+        /// Index of a pak's block-info files by file name and by renamed identifier.
+        /// </summary>
         private sealed record BlockInfoIndex(Dictionary<string, string> ByFileName, Dictionary<string, string> ByRenamedId)
         {
             public static BlockInfoIndex Of(IPakStore paks)
@@ -510,7 +497,7 @@ namespace Tman.Core.Surfaces.Building
 
         private (string Path, CGameCtnBlockInfo Info)? BlockInfo(Block archetype, Collections collection)
         {
-            foreach (var environment in collection == Collections.Stadium ? [StadiumFolder] : new[] { collection.ToString(), StadiumFolder })
+            foreach (var environment in Environments(collection))
             {
                 var key = PakPath.Join(environment, archetype.Id);
                 if (blockInfos.Value.Path(key) is { } path && paks.Open(path)?.Node is CGameCtnBlockInfo info)
@@ -520,6 +507,9 @@ namespace Tman.Core.Surfaces.Building
             }
             return null;
         }
+
+        private static string[] Environments(Collections collection) =>
+            collection == Collections.Stadium ? [StadiumFolder] : [collection.ToString(), StadiumFolder];
 
         private static GbxRefTableFile? TriggerShapeFile(CGameCtnBlockInfoVariant variant) =>
             variant.Chunks.OfType<CGameCtnBlockInfoVariant.Chunk0315B006>().FirstOrDefault()?.References.U03.File;

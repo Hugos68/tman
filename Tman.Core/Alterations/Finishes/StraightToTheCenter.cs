@@ -9,6 +9,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Finishes
 {
+    /// <summary>
+    /// Alteration that moves the finish to the center of the map.
+    /// </summary>
     internal sealed class StraightToTheCenter : StandardAlteration
     {
         protected override string DisplayName => "Straight to the Center";

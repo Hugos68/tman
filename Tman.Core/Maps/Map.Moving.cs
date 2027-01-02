@@ -6,6 +6,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Moves and translates placements within the map.
+    /// </summary>
     public sealed partial class Map
     {
         internal void Free(Placement placement)

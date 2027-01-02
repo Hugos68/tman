@@ -7,6 +7,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Steps.Waypoints
 {
+    /// <summary>
+    /// Step that removes checkpoint links left behind after changing checkpoints.
+    /// </summary>
     internal sealed class CheckpointsCleaned : Alteration
     {
         protected override IEnumerable<Alteration> PreappliedAlterations =>

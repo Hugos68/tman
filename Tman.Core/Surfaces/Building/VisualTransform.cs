@@ -6,6 +6,9 @@ using Tman.Core.Game;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Applies position and rotation transforms to GBX.NET visual meshes.
+    /// </summary>
     internal static class VisualTransform
     {
         public static CPlugVisual3D Copy(CPlugVisual3D visual, Vec3 position, Quat rotation) => Transformed(Detached(visual.CloneWithVisuals()), position, rotation);

@@ -5,6 +5,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Generated catalog of tman's custom items and their environment-specific lookups.
+    /// </summary>
     internal static class Custom
     {
         public static readonly Item CheckpointExpandable = new("CheckpointExpandable.Item.Gbx", "CheckpointExpandable.Item.Gbx", "Assets/Items/Checkpoints/CheckpointExpandableGate/CheckpointExpandable.Item.Gbx", Collections.All, Waypoint.Checkpoint, 1, new Vec3(32.000f, 11.795f, 16.416f), new Ident("CheckpointExpandable.Item.Gbx", 26, "CheckpointExpandable.Item.Gbx"));

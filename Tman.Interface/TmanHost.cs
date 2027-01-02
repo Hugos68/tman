@@ -10,6 +10,9 @@ using Tman.Paks;
 
 namespace Tman.Interface
 {
+    /// <summary>
+    /// Composes the services, cache, logging and pipeline shared by the CLI and GUI hosts.
+    /// </summary>
     public sealed class TmanHost : IDisposable
     {
         private const string ApplicationFolder = "tman";

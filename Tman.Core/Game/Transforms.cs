@@ -3,6 +3,9 @@ using GBX.NET;
 
 namespace Tman.Core.Game
 {
+    /// <summary>
+    /// Conversions between game positions, directions, quaternions and Euler angles.
+    /// </summary>
     internal static class Transforms
     {
         private const float IdentityTolerance = 1e-5f;

@@ -5,6 +5,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Generated catalog of the game's blocks and their naming lookup tables.
+    /// </summary>
     internal static class Blocks
     {
         public static readonly Block Beach = new("Beach", 1, 1, null, Collections.BlueBay, Waypoint.None, true, false, 1);

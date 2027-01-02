@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace Tman.Core.Maps.Geometry
 {
+    /// <summary>
+    /// Builds and merges boxes from map cells and subcells.
+    /// </summary>
     internal static class Boxes
     {
         public static List<Box> OfCells(IEnumerable<(int X, int Z)> cells, float cellSize, float y0, float y1)

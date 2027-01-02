@@ -16,6 +16,9 @@ using Tman.Interface;
 
 namespace Tman.Gui
 {
+    /// <summary>
+    /// Main GUI window: alteration selection, map drop/pickers, output folder and run controls.
+    /// </summary>
     public sealed partial class MainWindow : Window
     {
         private const string MapExtension = ".Map.Gbx";

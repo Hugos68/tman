@@ -5,6 +5,9 @@ using System.Linq;
 
 namespace Tman.Interface
 {
+    /// <summary>
+    /// Resolves input file or wildcard patterns into input/output map paths.
+    /// </summary>
     public sealed record MapPaths(IReadOnlyList<string> Inputs, string Output)
     {
         private const string MapExtension = ".Map.Gbx";

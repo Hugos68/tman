@@ -5,6 +5,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Clones a GBX.NET visual while setting aside members that cannot be deep cloned.
+    /// </summary>
     internal static class VisualClone
     {
         // GBX.NET 2.5.3 cannot deep clone CPlugVisual.TexCoords or SkinData, so both are set aside while cloning.

@@ -2,6 +2,9 @@ using Tman.Core.Catalog;
 
 namespace Tman.Core.Maps.Placements
 {
+    /// <summary>
+    /// Matches placements by model, variant or category.
+    /// </summary>
     internal readonly record struct Selector(string Id, bool IsBlock, int? Variant)
     {
         public static implicit operator Selector(Block block) => new(block.Id, true, null);

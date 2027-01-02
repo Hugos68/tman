@@ -3,6 +3,9 @@ using GBX.NET;
 
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Numeric collection identifiers used by the game's identifier format.
+    /// </summary>
     internal static class CollectionIds
     {
         private static readonly Dictionary<Collections, int> Numbers = new()

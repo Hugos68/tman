@@ -6,6 +6,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that frees waypoint blocks from the terrain while keeping them in place.
+    /// </summary>
     internal sealed class WaypointsFreed : Alteration
     {
         protected override void Run(Map map, AlterationContext context)

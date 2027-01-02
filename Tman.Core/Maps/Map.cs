@@ -9,13 +9,20 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Wrapper around the loaded GBX.NET map: loading, saving, metadata, collection queries and placement removal.
+    /// </summary>
     public sealed partial class Map
     {
         private const int VistaGroundRowHigh = 15;
 
         private const int VistaGroundRowLow = 5;
 
+        // The game stores the car model in a dedicated collection rather than the map's environment collection.
         private const int CarCollectionId = 10003;
+
+        // The game's environment id for Stadium is "Stadium2020", while the catalog enum calls it Stadium.
+        private const string StadiumEnvironmentId = "Stadium2020";
 
         private static readonly Dictionary<Car, string> CarModels = new()
         {
@@ -59,7 +66,7 @@ namespace Tman.Core.Maps
 
         public string Decoration => Challenge.Decoration.Id;
 
-        internal Collections Collection => Challenge.GetEnvironment() is "Stadium2020" ? Collections.Stadium : Enum.Parse<Collections>(Challenge.GetEnvironment());
+        internal Collections Collection => Challenge.GetEnvironment() is StadiumEnvironmentId ? Collections.Stadium : Enum.Parse<Collections>(Challenge.GetEnvironment());
 
         internal int GroundRow => Collection switch
         {
@@ -71,16 +78,6 @@ namespace Tman.Core.Maps
         internal Car Car
         {
             set => Challenge.PlayerModel = new Ident(CarModels[value], CarCollectionId, "");
-        }
-
-        public int Laps
-        {
-            get => Challenge.NbLaps;
-            set
-            {
-                Challenge.IsLapRace = true;
-                Challenge.NbLaps = value;
-            }
         }
 
         internal bool Supports(Block block) => block.Collections.HasFlag(Collection);

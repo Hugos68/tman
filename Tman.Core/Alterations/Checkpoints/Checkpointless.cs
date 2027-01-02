@@ -3,6 +3,9 @@ using Tman.Core.Alterations.Steps;
 
 namespace Tman.Core.Alterations.Checkpoints
 {
+    /// <summary>
+    /// Alteration that removes every checkpoint from the map.
+    /// </summary>
     internal sealed class Checkpointless : StandardAlteration
     {
 

@@ -7,6 +7,9 @@ using Tman.Interface;
 
 namespace Tman.Cli
 {
+    /// <summary>
+    /// Command-line entry point: parses arguments, configures logging and runs a batch of alterations.
+    /// </summary>
     internal static class Program
     {
         private const string LoggerName = "tman";

@@ -10,6 +10,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Reverses
 {
+    /// <summary>
+    /// Alteration that reverses the race to run from the podium back to the old start.
+    /// </summary>
     internal sealed class PodiumReverse : StandardAlteration
     {
         private const float PodiumFront = 2.79f;

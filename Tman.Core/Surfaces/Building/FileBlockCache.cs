@@ -7,6 +7,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Stores built surface block files on disk, stamped by pak contents and build version.
+    /// </summary>
     public sealed class FileBlockCache(string folder, IPakStore paks) : IBlockCache
     {
         private const string BlocksFolder = "Blocks";
