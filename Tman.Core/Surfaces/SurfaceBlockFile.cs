@@ -41,7 +41,7 @@ namespace Tman.Core.Surfaces
 
         public string CachePath => Path.Combine(Block.Surface.Name, Folder, FileName);
 
-        private bool AsItem => Item || Invisible;
+        private bool AsItem => Item || Invisible || Block.Clip;
 
         private string Folder => Item ? ItemFolder : Ground ? GroundFolder : AirFolder;
 

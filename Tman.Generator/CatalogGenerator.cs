@@ -26,7 +26,7 @@ namespace Tman.Generator
         public int Variants { get; set; } = Variants;
     }
 
-    internal sealed record BlockTables(List<(string Name, int Kind, string Twin, bool HalfTurned)> Families, SortedDictionary<string, string> PlainOfPenalty, SortedDictionary<string, string> PlatformFamilyOf, SortedDictionary<(string Block, string Family), string> PlatformTwins);
+    internal sealed record BlockTables(List<(string Name, int Kind, string Twin, bool HalfTurned)> Families, SortedDictionary<string, string> PlatformFamilyOf, SortedDictionary<(string Block, string Family), string> PlatformTwins);
 
     internal sealed record ItemTables(List<(string Name, int Kind, string Twin, bool HalfTurned)> Families, SortedDictionary<(string Item, string Gate), string> SpecialGates, SortedDictionary<(string Item, string Collection), string> Skinned);
 
@@ -43,7 +43,6 @@ namespace Tman.Generator
             var blockIds = blocks.Keys.ToList();
             var blockTables = new BlockTables(
                 Families(blocks.ToDictionary(kv => kv.Key, kv => kv.Value.Waypoint, StringComparer.Ordinal), false),
-                NamingRules.PlainOfPenalty(blockIds),
                 NamingRules.PlatformFamilyOf(blockIds),
                 NamingRules.PlatformTwins(blockIds));
             File.WriteAllText(blocksPath, Emitter.Blocks(blocks, blockTables), new UTF8Encoding(false));

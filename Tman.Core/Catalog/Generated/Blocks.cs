@@ -15561,47 +15561,7 @@ namespace Tman.Core.Catalog
             [("RoadWaterStart", Waypoint.Finish)] = RoadWaterFinish,
             [("RoadWaterStart", Waypoint.Checkpoint)] = RoadWaterCheckpoint,
             [("RoadWaterStart", Waypoint.StartFinish)] = RoadWaterMultilap
-        };
-        public static readonly IReadOnlyDictionary<string, Block> PlainOfPenalty = new Dictionary<string, Block>
-        {
-            ["RoadBumpPenalty"] = RoadBumpStraight,
-            ["RoadBumpPenaltyDirt"] = RoadBumpStraight,
-            ["RoadBumpPenaltyIce"] = RoadBumpStraight,
-            ["RoadBumpSlopePenalty"] = RoadBumpSlopeStraight,
-            ["RoadBumpSlopePenaltyDirt"] = RoadBumpSlopeStraight,
-            ["RoadBumpSlopePenaltyIce"] = RoadBumpSlopeStraight,
-            ["RoadBumpTiltPenalty"] = RoadBumpTiltStraight,
-            ["RoadBumpTiltPenaltyDirt"] = RoadBumpTiltStraight,
-            ["RoadBumpTiltPenaltyIce"] = RoadBumpTiltStraight,
-            ["RoadDirtPenalty"] = RoadDirtStraight,
-            ["RoadDirtPenaltyDirt"] = RoadDirtStraight,
-            ["RoadDirtPenaltyIce"] = RoadDirtStraight,
-            ["RoadDirtSlopePenalty"] = RoadDirtSlopeStraight,
-            ["RoadDirtSlopePenaltyDirt"] = RoadDirtSlopeStraight,
-            ["RoadDirtSlopePenaltyIce"] = RoadDirtSlopeStraight,
-            ["RoadDirtTiltPenalty"] = RoadDirtTiltStraight,
-            ["RoadDirtTiltPenaltyDirt"] = RoadDirtTiltStraight,
-            ["RoadDirtTiltPenaltyIce"] = RoadDirtTiltStraight,
-            ["RoadIcePenalty"] = RoadIceStraight,
-            ["RoadIcePenaltyDirt"] = RoadIceStraight,
-            ["RoadIcePenaltyIce"] = RoadIceStraight,
-            ["RoadIceSlopePenalty"] = RoadIceSlopeStraight,
-            ["RoadIceSlopePenaltyDirt"] = RoadIceSlopeStraight,
-            ["RoadIceSlopePenaltyIce"] = RoadIceSlopeStraight,
-            ["RoadIceWithWallPenalty"] = RoadIceWithWallStraight,
-            ["RoadIceWithWallPenaltyDirt"] = RoadIceWithWallStraight,
-            ["RoadIceWithWallPenaltyIce"] = RoadIceWithWallStraight,
-            ["RoadTechPenalty"] = RoadTechStraight,
-            ["RoadTechPenaltyDirt"] = RoadTechStraight,
-            ["RoadTechPenaltyIce"] = RoadTechStraight,
-            ["RoadTechSlopePenalty"] = RoadTechSlopeStraight,
-            ["RoadTechSlopePenaltyDirt"] = RoadTechSlopeStraight,
-            ["RoadTechSlopePenaltyIce"] = RoadTechSlopeStraight,
-            ["RoadTechTiltPenalty"] = RoadTechTiltStraight,
-            ["RoadTechTiltPenaltyDirt"] = RoadTechTiltStraight,
-            ["RoadTechTiltPenaltyIce"] = RoadTechTiltStraight
-        };
-        public static readonly IReadOnlyDictionary<string, string> PlatformFamilyOf = new Dictionary<string, string>
+        };        public static readonly IReadOnlyDictionary<string, string> PlatformFamilyOf = new Dictionary<string, string>
         {
             ["PlatformDirtBase"] = "Dirt",
             ["PlatformDirtBaseFlip"] = "Dirt",

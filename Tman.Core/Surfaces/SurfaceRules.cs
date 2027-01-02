@@ -24,8 +24,6 @@ namespace Tman.Core.Surfaces
             new("InflatableMat", Surface.All, "ToTube")
         ];
 
-        public static Block? PlainOfPenalty(Block block) => Blocks.PlainOfPenalty.GetValueOrDefault(block.Id);
-
         public static bool ShouldSurfaceItem(bool hasCollision, bool gameplayCollision, bool drivable) =>
             hasCollision && (gameplayCollision || drivable);
 

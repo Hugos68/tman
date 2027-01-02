@@ -16,7 +16,7 @@ namespace Tman.Core.Alterations.Surfaces
         protected override IEnumerable<Alteration> Steps =>
         [
             new VistaMoodWarning(),
-            new BlocksReplaced(SurfaceRules.PlainOfPenalty),
+            new PenaltyClipsSurfaced(Surface),
             new BlocksReplaced(block => SurfaceRules.PlatformTwin(block, Surface)),
             new SurfaceBlocksPlaced(block => SurfaceRules.SurfaceBlockOf(block, Surface)),
             new SurfaceItemsPlaced(block => SurfaceRules.SurfaceItemOf(block, Surface))

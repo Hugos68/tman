@@ -153,6 +153,11 @@ namespace Tman.Core.Surfaces.Building
                     triggering = prefab;
                 }
             }
+            if (file.Block.Clip)
+            {
+                // A clip with nothing to hit has no surface to change, so it stays.
+                return mesh.Collision(parts, dressing) is { Shape: not null } ? InvisibleShell(file, Merge(file, parts, infoPath, info, ancestor)) : null;
+            }
             if (!file.Invisible)
             {
                 return Shell(file, info, variant, Merge(file, parts, infoPath, info, ancestor), infoPath, ancestor);
@@ -430,7 +435,12 @@ namespace Tman.Core.Surfaces.Building
         private CPlugStaticObjectModel Merge(SurfaceBlockFile file, List<PrefabParts.Part> parts, string infoPath, CGameCtnBlockInfo info, int ancestor)
         {
             var family = DeckFamily.Of(file.Block.Archetype) ?? throw new InvalidOperationException($"{file.Block.Archetype.Id} is not a road kind");
-            return mesh.Merge(parts, family, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor));
+            var dressing = MaterialDressing.For(paks, materials, file.Collection, infoPath, info, ancestor);
+            if (file.Block.Clip && file.Block.Owner?.Id.EndsWith("PenaltyDirt", StringComparison.Ordinal) == true)
+            {
+                dressing = dressing.WithDirtPenalty();
+            }
+            return mesh.Merge(parts, family, file.Block.Archetype, file.Block.Surface, SurfaceTarget.Of(file.Block.Surface), dressing);
         }
 
         private byte[] InvisibleShell(SurfaceBlockFile file, CPlugStaticObjectModel model)

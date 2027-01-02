@@ -35,7 +35,7 @@ namespace Tman.Core.Alterations
                 map.Remove(placement);
                 return true;
             }
-            if (file.Invisible || file.Item)
+            if (file.Invisible || file.Item || file.Block.Clip)
             {
                 map.PlaceInvisible(placement, file, bytes);
                 return true;

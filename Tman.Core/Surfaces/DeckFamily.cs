@@ -32,6 +32,8 @@ namespace Tman.Core.Surfaces
 
         private const string On = "On";
 
+        private const string Penalty = "Penalty";
+
         public static readonly IReadOnlyList<DeckFamily> All =
         [
             new("RoadTechToRoadBump", Decks(RoadTech, RoadBump), null),
@@ -60,11 +62,17 @@ namespace Tman.Core.Surfaces
 
         public static DeckFamily? Of(Block block) => block.Id.Contains(Pillar, StringComparison.Ordinal)
             ? null
-            : All.Where(family => block.Id.StartsWith(family.Prefix, StringComparison.Ordinal)).OrderByDescending(family => family.Prefix.Length).FirstOrDefault();
+            : All.Where(family => block.Id.StartsWith(family.Prefix, StringComparison.Ordinal))
+                .OrderByDescending(family => family.Prefix.Length)
+                .Select(family => block.Id.Contains(Penalty, StringComparison.Ordinal) ? family with { OwnDecksOnly = true } : family)
+                .FirstOrDefault();
+
+        // A penalty patch can be made of another road's material, which has to stay as it is.
+        public bool OwnDecksOnly { get; init; }
 
         public bool IsPlatform => DeckMaterials.Contains(PlatformTech);
 
-        public bool IsDeck(string link) => DeckMaterials.Contains(link) || AllDeckMaterials.Value.Contains(link);
+        public bool IsDeck(string link) => DeckMaterials.Contains(link) || !OwnDecksOnly && AllDeckMaterials.Value.Contains(link);
 
         public static bool IsOpenBorder(string link) => string.Equals(link, OpenBorders, StringComparison.OrdinalIgnoreCase);
 

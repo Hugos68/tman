@@ -7,19 +7,12 @@ namespace Tman.Tests
     public class SurfaceRulesTests
     {
         [Fact]
-        public void PenaltyKindsFallBackToTheirPlainStraight()
+        public void PenaltyBlocksOnlyRepaintTheirOwnDeck()
         {
-            Assert.Equal(Blocks.RoadTechSlopeStraight, SurfaceRules.PlainOfPenalty(Blocks.RoadTechSlopePenaltyDirt));
-            Assert.Equal(Blocks.RoadTechStraight, SurfaceRules.PlainOfPenalty(Blocks.RoadTechPenalty));
-            Assert.Equal(Blocks.RoadDirtTiltStraight, SurfaceRules.PlainOfPenalty(Blocks.RoadDirtTiltPenaltyIce));
-        }
-
-        [Fact]
-        public void KindsWithoutAPlainStraightAreLeftAlone()
-        {
-            Assert.Null(SurfaceRules.PlainOfPenalty(Blocks.RoadTechDiagLeftPenalty));
-            Assert.Null(SurfaceRules.PlainOfPenalty(Blocks.RoadTechSlopeDownPenaltyHFC));
-            Assert.Null(SurfaceRules.PlainOfPenalty(Blocks.RoadTechStraight));
+            const string dirt = @"Stadium\Media\Material\RoadDirt";
+            Assert.True(DeckFamily.Of(Blocks.RoadTechPenaltyDirt)!.IsDeck(@"Stadium\Media\Material\RoadTech"));
+            Assert.False(DeckFamily.Of(Blocks.RoadTechPenaltyDirt)!.IsDeck(dirt));
+            Assert.True(DeckFamily.Of(Blocks.RoadTechStraight)!.IsDeck(dirt));
         }
 
         [Theory]

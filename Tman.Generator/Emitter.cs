@@ -34,10 +34,9 @@ namespace Tman.Generator
             var fields = blocks.Select(pair => Field("Block", identifiers.For(pair.Key), BlockCreation(pair.Key, pair.Value))).ToList();
             var byId = IdDictionary("Block", blocks.Keys.Select(id => (id, identifiers.Of(id))));
             var plainOf = ReadOnlyDictionary("PlainOf", "string", "(Block Block, DirectionOffset Rotation)", PlainTwins(blocks, identifiers).Select(pair => (Key: (ExpressionSyntax)Literal(pair.Checkpoint), Value: (ExpressionSyntax)TupleExpression(SeparatedList([Argument(Name(pair.PlainIdentifier)), Argument(Member("DirectionOffset", DirectionOffsets[NamingRules.PlainQuarterTurns(pair.Checkpoint)]))])))));
-            var plainOfPenalty = ReadOnlyDictionary("PlainOfPenalty", "string", "Block", tables.PlainOfPenalty.Select(pair => (Key: (ExpressionSyntax)Literal(pair.Key), Value: Name(identifiers.Of(pair.Value)))));
             var platformFamilyOf = ReadOnlyDictionary("PlatformFamilyOf", "string", "string", tables.PlatformFamilyOf.Select(pair => (Key: (ExpressionSyntax)Literal(pair.Key), Value: (ExpressionSyntax)Literal(pair.Value))));
             var platformTwins = ReadOnlyDictionary("PlatformTwins", "(string, string)", "Block", tables.PlatformTwins.Select(pair => (Key: Tuple(pair.Key.Block, pair.Key.Family), Value: Name(identifiers.Of(pair.Value)))));
-            var members = fields.Concat([byId, FromId("Block", "block"), plainOf, FamiliesDictionary("Block", tables.Families, identifiers), plainOfPenalty, platformFamilyOf, platformTwins]);
+            var members = fields.Concat([byId, FromId("Block", "block"), plainOf, FamiliesDictionary("Block", tables.Families, identifiers), platformFamilyOf, platformTwins]);
             return Unit("Blocks", members);
         }
 

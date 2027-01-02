@@ -460,7 +460,7 @@ namespace Tman.Core.Surfaces.Building
                 {
                     var link = geometry.Link(part, file.FilePath);
                     var gameplayCollision = GameMaterials.IsGameplayCollision(link);
-                    var physics = gameplayCollision ? CPlugSurface.MaterialId.NotCollidable : gameMaterials.PhysicsOf(dressing.Dress(link));
+                    var physics = gameplayCollision ? CPlugSurface.MaterialId.NotCollidable : dressing.PatchPhysics(link) ?? gameMaterials.PhysicsOf(dressing.Dress(link));
                     var drivable = !gameplayCollision && physics != CPlugSurface.MaterialId.NotCollidable;
                     return family is null
                         ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, drivable)
@@ -473,7 +473,7 @@ namespace Tman.Core.Surfaces.Building
                 var materialPhysics = material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt;
                 return family is null && SurfaceRules.ShouldSurfaceItem(true, false, materialPhysics != CPlugSurface.MaterialId.NotCollidable)
                     ? new SlotTreatment(true, target.Physics, null)
-                    : new SlotTreatment(false, materialPhysics, null);
+                    : new SlotTreatment(false, dressing.PatchPhysics(materialPhysics), null);
             })];
 
         private static CPlugSolid2Model.PreLightGen PreLight(CPlugSolid2Model.PreLightGen source, float metersPerUv, LightmapAtlas.Layout layout) => new()

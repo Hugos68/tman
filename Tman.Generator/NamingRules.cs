@@ -7,10 +7,6 @@ namespace Tman.Generator
 {
     internal static partial class NamingRules
     {
-        private const string Penalty = "Penalty";
-
-        private const string Straight = "Straight";
-
         private const string Platform = "Platform";
 
         private const string GateSpecial = "GateSpecial";
@@ -18,8 +14,6 @@ namespace Tman.Generator
         private const string ItemExtension = ".Item.Gbx";
 
         private const string Stadium = "Stadium";
-
-        private static readonly string[] PenaltySurfaces = ["", "Dirt", "Ice"];
 
         private const string WallCheckpoint = "WallCheckpoint";
 
@@ -41,26 +35,6 @@ namespace Tman.Generator
                 return 1;
             }
             return PlainTurns.FirstOrDefault(turn => checkpointId.EndsWith(turn.Suffix, StringComparison.Ordinal)).QuarterTurns;
-        }
-
-        public static SortedDictionary<string, string> PlainOfPenalty(IReadOnlyCollection<string> blockIds)
-        {
-            var ids = blockIds.ToHashSet(StringComparer.Ordinal);
-            var plains = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            foreach (var id in blockIds)
-            {
-                var index = id.IndexOf(Penalty, StringComparison.Ordinal);
-                if (index < 0 || Array.IndexOf(PenaltySurfaces, id[(index + Penalty.Length)..]) < 0)
-                {
-                    continue;
-                }
-                var plain = id[..index] + Straight;
-                if (ids.Contains(plain))
-                {
-                    plains[id] = plain;
-                }
-            }
-            return plains;
         }
 
         public static SortedDictionary<string, string> PlatformFamilyOf(IReadOnlyCollection<string> blockIds)

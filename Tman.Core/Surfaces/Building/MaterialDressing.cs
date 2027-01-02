@@ -8,7 +8,7 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
-    internal sealed class MaterialDressing(IPakStore paks, GameMaterials materials, Collections collection, IReadOnlyList<string> modifierFolders)
+    internal sealed class MaterialDressing(IPakStore paks, GameMaterials materials, Collections collection, IReadOnlyList<string> modifierFolders, bool dirtPenalty = false)
     {
         private const string TerrainModifierExtension = ".TerrainModifier.Gbx";
 
@@ -25,6 +25,10 @@ namespace Tman.Core.Surfaces.Building
         private const string Paint = "Paint";
 
         private const string Collision = "Collision";
+
+        private const string Penalty = "Penalty";
+
+        private const string DirtPenaltyPatch = @"Stadium\Media\Modifier\PlatformDirt\DecoHill2";
 
         private readonly Dictionary<string, string> dressed = new(StringComparer.OrdinalIgnoreCase);
 
@@ -45,6 +49,16 @@ namespace Tman.Core.Surfaces.Building
         public MaterialDressing With(MaterialDressing owner) => new(paks, materials, collection, [.. modifierFolders, .. owner.Folders]);
 
         private IReadOnlyList<string> Folders => modifierFolders;
+
+        // The clips of a dirt penalty block carry the plain patch. The block is what makes it sandy.
+        public MaterialDressing WithDirtPenalty() => new(paks, materials, collection, modifierFolders, true);
+
+        public CPlugSurface.MaterialId? PatchPhysics(string link) => IsDirtPatch(link) ? CPlugSurface.MaterialId.Sand : null;
+
+        public CPlugSurface.MaterialId PatchPhysics(CPlugSurface.MaterialId physics) =>
+            dirtPenalty && physics == CPlugSurface.MaterialId.Grass ? CPlugSurface.MaterialId.Sand : physics;
+
+        private bool IsDirtPatch(string link) => dirtPenalty && string.Equals(PakPath.Name(link), Penalty, StringComparison.OrdinalIgnoreCase);
 
         public string Dress(string link)
         {
@@ -77,6 +91,10 @@ namespace Tman.Core.Surfaces.Building
 
         private string Resolve(string link)
         {
+            if (IsDirtPatch(link))
+            {
+                return DirtPenaltyPatch;
+            }
             var name = PakPath.Name(link);
             if (collection != Collections.Stadium)
             {
