@@ -10,6 +10,9 @@ using Tman.Core.Surfaces.Building;
 
 namespace Tman.Core.Alterations
 {
+    /// <summary>
+    /// Services and logger handed to an alteration while it runs.
+    /// </summary>
     internal sealed class AlterationContext(IAssets assets, ISurfaceBlocks surfaceBlocks, ILogger logger)
     {
         public ILogger Logger { get; } = logger;

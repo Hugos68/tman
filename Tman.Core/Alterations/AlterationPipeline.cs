@@ -10,6 +10,9 @@ using Tman.Core.Surfaces.Building;
 
 namespace Tman.Core.Alterations
 {
+    /// <summary>
+    /// Resolves an alteration by name from the service provider and applies it to a map.
+    /// </summary>
     public sealed class AlterationPipeline
     {
         internal static readonly IReadOnlyList<Type> AlterationTypes =

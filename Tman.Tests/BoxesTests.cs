@@ -5,6 +5,9 @@ using Xunit;
 
 namespace Tman.Tests
 {
+    /// <summary>
+    /// Tests for cell-to-box conversion and box merging.
+    /// </summary>
     public class BoxesTests
     {
         [Fact]
@@ -20,7 +23,7 @@ namespace Tman.Tests
         }
 
         [Fact]
-        public void MergeJoinsNeighboursAlongBothAxesUntilNothingMoves()
+        public void MergeJoinsNeighboursAlongBothAxes()
         {
             var merged = Boxes.Merge([new Box(0, 32, 0, 32, 0, 1), new Box(32, 64, 0, 32, 0, 1), new Box(0, 32, 32, 64, 0, 1), new Box(32, 64, 32, 64, 0, 1)]);
             Assert.Equal([new Box(0, 64, 0, 64, 0, 1)], merged);

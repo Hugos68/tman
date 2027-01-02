@@ -4,6 +4,9 @@ using Tman.Core.Catalog;
 
 namespace Tman.Core.Maps.Placements
 {
+    /// <summary>
+    /// Queries a placement's waypoint, grid cells and selection categories.
+    /// </summary>
     internal static class PlacementExtensions
     {
         public static List<Placement> Of(this IEnumerable<Placement> placements, Selector selector) =>

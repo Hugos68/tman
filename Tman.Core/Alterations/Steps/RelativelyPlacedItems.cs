@@ -8,13 +8,16 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Steps
 {
-    internal sealed class RelativelyPlacedItems(IReadOnlyDictionary<Selector, Item> selectorItemDictionary, Func<Placement, bool>? filter = null) : Alteration
+    /// <summary>
+    /// Step that places an item relative to each placement matching a selector.
+    /// </summary>
+    internal sealed class RelativelyPlacedItems(IReadOnlyDictionary<Selector, Item> replacements, Func<Placement, bool> filter) : Alteration
     {
         protected override void Run(Map map, AlterationContext context)
         {
-            foreach (var (selector, item) in selectorItemDictionary)
+            foreach (var (selector, item) in replacements)
             {
-                var sources = map.Of(selector).Where(placement => filter is null || filter(placement)).ToList();
+                var sources = map.Of(selector).Where(filter).ToList();
                 if (sources.Count == 0)
                 {
                     continue;

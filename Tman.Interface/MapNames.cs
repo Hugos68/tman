@@ -5,6 +5,9 @@ using System.Text;
 
 namespace Tman.Interface
 {
+    /// <summary>
+    /// Turns a map's display name into a valid output file name.
+    /// </summary>
     public static class MapNames
     {
         private const char FormatMarker = '$';

@@ -3,6 +3,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// Material look used by a modeler item's visual bodies.
+    /// </summary>
     internal sealed record ModelerLook(int Red, int Green, int Blue, float TextureSizeInMeters, CPlugMaterialUserInst.ETexAddress Tiling, Vec2 UvOrigin, Vec2 UvSpan)
     {
         // A single sample avoids the stains in the concrete texture.

@@ -5,6 +5,9 @@ namespace Tman.Core.Surfaces.Building
     // GBX.NET 2.5.3 cannot deep clone mesh collision shapes. These clones leave out the members that the
     // caller replaces anyway, then give them back to the source. Safe under the build lock in CachedSurfaceBlocks.
     // A node stored in another file is left alone: only its reference gets cloned, and clearing it would lose it.
+    /// <summary>
+    /// Clones a GBX.NET node while omitting members the caller replaces, working around deep-clone limits.
+    /// </summary>
     internal static class ReplacedMemberClone
     {
         public static CPlugPrefab CloneWithoutEntities(this CPlugPrefab prefab)

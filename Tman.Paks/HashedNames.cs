@@ -5,6 +5,9 @@ using System.Text;
 
 namespace Tman.Paks
 {
+    /// <summary>
+    /// Resolves the game's hashed pak entry names back to readable paths.
+    /// </summary>
     internal static class HashedNames
     {
         private const string HexDigits = "0123456789ABCDEF";

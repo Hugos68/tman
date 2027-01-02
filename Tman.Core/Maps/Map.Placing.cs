@@ -7,19 +7,20 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Adds new blocks and items to the map, including relative and look-alike placement.
+    /// </summary>
     public sealed partial class Map
     {
         internal Placement PlaceRelative(Placement source, Item model, Vec3 offset = default)
         {
-            var position = source.Pose(this);
-            position.Move(offset);
+            var position = MovedPose(source, offset);
             return Place(model, position.Coords, position.YawPitchRoll);
         }
 
         internal Placement PlaceRelative(Placement source, Block model, Vec3 offset = default)
         {
-            var position = source.Pose(this);
-            position.Move(offset);
+            var position = MovedPose(source, offset);
             return PlaceBlock(new CGameCtnBlock
             {
                 Name = model.Id,
@@ -40,8 +41,8 @@ namespace Tman.Core.Maps
         }
 
         internal Placement PlaceLike(Placement source, Waypoint kind) => source.IsBlock
-            ? PlaceBlock(Copy(source.Block!, Twin(source.BlockModel, kind, source.Id), Turn(source.Waypoint, kind), null, true))
-            : PlaceLike(source, Twin(source.ItemModel, kind, source.Id), HalfTurn(source, kind));
+            ? PlaceBlock(Copy(source.Block!, Twin(source.BlockModel?.As(kind), kind, source.Id), Turn(source.Waypoint, kind), null, true))
+            : PlaceLike(source, Twin(source.ItemModel?.As(kind), kind, source.Id), HalfTurn(source, kind));
 
         internal Placement PlaceLike(Placement source, Block model) => PlaceBlock(Copy(source.Block!, model, DirectionOffset.None, null, false));
 
@@ -65,6 +66,13 @@ namespace Tman.Core.Maps
             copy.Color = item.Color;
             copy.WaypointSpecialProperty = Property(null, model.Waypoint);
             return new Placement(copy);
+        }
+
+        private Position MovedPose(Placement source, Vec3 offset)
+        {
+            var position = source.Pose(this);
+            position.Move(offset);
+            return position;
         }
 
         private static CGameCtnBlock Copy(CGameCtnBlock block, Block model, DirectionOffset rotation, CGameWaypointSpecialProperty? property, bool sameFamily)

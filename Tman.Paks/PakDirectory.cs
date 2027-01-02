@@ -6,6 +6,9 @@ using Tman.Paks.Installations;
 
 namespace Tman.Paks
 {
+    /// <summary>
+    /// A single pak file's directory of entry names and hashes.
+    /// </summary>
     public static class PakDirectory
     {
         public const string FolderName = "Paks";

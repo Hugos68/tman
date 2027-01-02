@@ -8,17 +8,20 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Maps
 {
+    /// <summary>
+    /// Replaces placements by model, waypoint kind or surface block.
+    /// </summary>
     public sealed partial class Map
     {
         internal Placement Replace(Placement source, Waypoint kind)
         {
             if (source.IsBlock)
             {
-                return Replace(source, Twin(source.BlockModel, kind, source.Id), Turn(source.Waypoint, kind), true);
+                return Replace(source, Twin(source.BlockModel?.As(kind), kind, source.Id), Turn(source.Waypoint, kind), true);
             }
             var item = source.Item!;
             item.YawPitchRoll += new Vec3(HalfTurn(source, kind), 0, 0);
-            return Replace(source, Twin(source.ItemModel, kind, source.Id));
+            return Replace(source, Twin(source.ItemModel?.As(kind), kind, source.Id));
         }
 
         internal Placement Replace(Placement source, Block model) => Replace(source, model, DirectionOffset.None, true);
@@ -69,11 +72,8 @@ namespace Tman.Core.Maps
             return PlaceBlock(Copy(block, model, rotation, block.WaypointSpecialProperty, sameFamily));
         }
 
-        private static Block Twin(Block? model, Waypoint kind, string id) =>
-            model?.As(kind) ?? throw new InvalidOperationException($"{id} has no {kind} twin");
-
-        private static Item Twin(Item? model, Waypoint kind, string id) =>
-            model?.As(kind) ?? throw new InvalidOperationException($"{id} has no {kind} twin");
+        private static T Twin<T>(T? twin, Waypoint kind, string id) where T : class =>
+            twin ?? throw new InvalidOperationException($"{id} has no {kind} twin");
 
         private static float HalfTurn(Placement source, Waypoint kind) => Items.HalfTurned.Contains((source.Id, kind)) ? MathF.PI : 0;
 

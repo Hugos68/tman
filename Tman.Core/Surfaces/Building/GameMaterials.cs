@@ -7,6 +7,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Loads the game's material files from the pak store.
+    /// </summary>
     internal sealed class GameMaterials(IPakStore paks)
     {
         public const string Extension = ".Material.Gbx";

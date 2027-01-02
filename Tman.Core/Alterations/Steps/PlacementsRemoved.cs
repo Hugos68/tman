@@ -6,6 +6,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that removes every placement matching a predicate.
+    /// </summary>
     internal sealed class PlacementsRemoved(Predicate<Placement> predicate) : Alteration
     {
         protected override void Run(Map map, AlterationContext context)

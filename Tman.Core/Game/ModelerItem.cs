@@ -8,6 +8,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Game
 {
+    /// <summary>
+    /// Builds a custom modeler item from a template and a list of mesh bodies.
+    /// </summary>
     internal static class ModelerItem
     {
         private const float LightmapHalf = 0.5f;

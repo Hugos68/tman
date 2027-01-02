@@ -6,6 +6,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// Groups road and platform kinds that share a deck material.
+    /// </summary>
     internal sealed record DeckFamily(string Prefix, IReadOnlySet<string> DeckMaterials, Surface? NativeSurface)
     {
         private const string Materials = @"Stadium\Media\Material\";

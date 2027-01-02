@@ -2,6 +2,9 @@ using System;
 
 namespace Tman.Paks
 {
+    /// <summary>
+    /// A logical path inside a pak archive with its hash.
+    /// </summary>
     public static class PakPath
     {
         public const char Separator = '\\';

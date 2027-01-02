@@ -4,6 +4,9 @@ using Tman.Core.Alterations.Steps;
 
 namespace Tman.Core.Alterations.Cars
 {
+    /// <summary>
+    /// Alteration that makes the map drive with the Rally car.
+    /// </summary>
     internal sealed class CarRally : StandardAlteration
     {
         protected override string DisplayName => "Rally Car";

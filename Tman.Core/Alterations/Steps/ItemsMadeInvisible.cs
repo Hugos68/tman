@@ -8,18 +8,17 @@ using Tman.Core.Surfaces;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that replaces items with invisible custom items keeping their collision and materials.
+    /// </summary>
     internal sealed class ItemsMadeInvisible(Surface surface) : Alteration
     {
-        private const float UnitScale = 1;
-
-        private const float ScaleTolerance = 1e-4f;
-
         private const string ItemExtension = ".Item.Gbx";
 
         protected override void Run(Map map, AlterationContext context)
         {
-            var items = map.Placements.OnlyItems().Where(placement => !placement.IsWaypoint).ToList();
-            var replaced = items.Count(placement => MathF.Abs(placement.Item!.Scale - UnitScale) < ScaleTolerance && context.Replace(map, placement, new SurfaceBlock(surface, Block.Unlisted(Name(placement.Id)))));
+            var items = ReplaceableItems.NonWaypoint(map);
+            var replaced = items.Count(placement => ReplaceableItems.IsDefaultScale(placement) && context.Replace(map, placement, new SurfaceBlock(surface, Block.Unlisted(Name(placement.Id)))));
             context.Logger.LogInformation("{Step}: {Replaced} of {Items} items made invisible", GetType().Name, replaced, items.Count);
         }
 

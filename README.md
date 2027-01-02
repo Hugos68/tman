@@ -76,10 +76,11 @@ Every output map has its validation removed (no author time, no medals — valid
 | `Ice` | Surfaces | The same with ice: the bobsleigh deck on roads, the ice platform on platforms and open roads. |
 | `Grass` | Surfaces | The same with grass. |
 | `Plastic` | Surfaces | The same with plastic. |
-| `Wood` | Surface | The same with wood. |
-| `Metal` | Surface | The same with metal. |
-| `Magnet` | Surface | The same with a dark metal deck the car sticks to (the Doomsday super-magnetic physics). |
-| `PodiumReverse` | Reverse | The race runs backwards: the car starts in front of the podium (the one nearest the old start when there are several), facing away from it, and the old start is the finish; checkpoints and the old finish become plain blocks. A map without a podium is left as it is. |
+| `Wood` | Surfaces | The same with wood. |
+| `Metal` | Surfaces | The same with metal. |
+| `Magnet` | Surfaces | The same with a dark metal deck the car sticks to (the Doomsday super-magnetic physics). |
+| `Tarmac` | Surfaces | The same with tarmac. |
+| `PodiumReverse` | Reverses | The race runs backwards: the car starts in front of the podium (the one nearest the old start when there are several), facing away from it, and the old start is the finish; checkpoints and the old finish become plain blocks. A map without a podium is left as it is. |
  
 The surface alterations build their blocks from the game's own files: copy `Stadium.pak`, `RedIsland.pak`, `WhiteShore.pak`, `GreenCoast.pak` and `BlueBay.pak` (from `Trackmania\Packs`). The first run on a map builds every road block it needs (about a second each) into a cache; later runs reuse them. The cache is in the user's local application data (`%LocalAppData%\tman\Cache` on Windows). The cache is keyed by the pak files and the build, so a game update or a code change never serves stale blocks.
 
@@ -87,7 +88,7 @@ A map of a vista environment (RedIsland, WhiteShore, GreenCoast, BlueBay) with e
 
 ## Where it comes from
 
-Trackmania and its file format are Nadeo's. tman reads and writes maps with [GBX.NET](https://github.com/BigBang1112/gbx-net). The block and item catalog it ships (`Tman.Core/Inventory/Generated`) is generated from the game's own pak files; the custom items in `Tman.Core/Assets/Items` are built from the game's own meshes and materials.
+Trackmania and its file format are Nadeo's. tman reads and writes maps with [GBX.NET](https://github.com/BigBang1112/gbx-net). The block and item catalog it ships (`Tman.Core/Catalog/Generated`) is generated from the game's own pak files; the custom items in `Tman.Core/Assets/Items` are built from the game's own meshes and materials.
 
 Developing tman: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

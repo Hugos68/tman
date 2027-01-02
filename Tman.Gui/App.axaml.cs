@@ -4,6 +4,9 @@ using Avalonia.Markup.Xaml;
 
 namespace Tman.Gui
 {
+    /// <summary>
+    /// Avalonia application setup and service composition for the GUI.
+    /// </summary>
     public sealed partial class App : Application
     {
         public override void Initialize() => AvaloniaXamlLoader.Load(this);

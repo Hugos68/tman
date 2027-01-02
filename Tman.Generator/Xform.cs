@@ -2,6 +2,9 @@ using GBX.NET;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// An affine transform used while walking transformed prefab geometry.
+    /// </summary>
     internal readonly record struct Xform(float M0, float M1, float M2, float M3, float M4, float M5, float M6, float M7, float M8, float M9, float M10, float M11)
     {
         public static readonly Xform Identity = new(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0);

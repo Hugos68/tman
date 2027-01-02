@@ -5,8 +5,14 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// Rules mapping game blocks and items to custom surface blocks and items.
+    /// </summary>
     internal static class SurfaceRules
     {
+        /// <summary>
+        /// Rule describing which custom item replaces a given game item for a surface.
+        /// </summary>
         private sealed record ItemTarget(string Prefix, IReadOnlyList<Surface> Surfaces, string? MustContain = null, IReadOnlyList<string>? VisualOnlyMaterials = null)
         {
             public bool Matches(Block block, Surface surface) =>

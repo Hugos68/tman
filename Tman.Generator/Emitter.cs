@@ -10,6 +10,9 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Formats the generated catalog classes as C# source using Roslyn syntax nodes.
+    /// </summary>
     internal static class Emitter
     {
         private const string Namespace = "Tman.Core.Catalog";
@@ -22,11 +25,16 @@ namespace Tman.Generator
 
         private const int SizeDecimals = 3;
 
+        private static readonly Dictionary<string, string> Summaries = new()
+        {
+            ["Blocks"] = "Generated catalog of the game's blocks and their naming lookup tables.",
+            ["Items"] = "Generated catalog of the game's items and their naming lookup tables.",
+            ["Custom"] = "Generated catalog of tman's custom items and their environment-specific lookups."
+        };
+
         private static readonly string[] Usings = ["System.Collections.Generic", "GBX.NET", "Tman.Core.Maps.Geometry"];
 
         private static readonly string[] DirectionOffsets = ["None", "Quarter", "Half", "ThreeQuarters"];
-
-        private static readonly (int Kind, string Name)[] Waypoints = [(0, "Start"), (1, "Finish"), (2, "Checkpoint"), (4, "StartFinish")];
 
         public static string Blocks(SortedDictionary<string, BlockRow> blocks, BlockTables tables)
         {
@@ -64,7 +72,11 @@ namespace Tman.Generator
         {
             var type = ClassDeclaration(className)
                 .WithModifiers(TokenList(Token(SyntaxKind.InternalKeyword), Token(SyntaxKind.StaticKeyword)))
-                .WithMembers(List(members));
+                .WithMembers(List(members))
+                .WithLeadingTrivia(
+                    Comment("/// <summary>"),
+                    Comment($"/// {Summaries[className]}"),
+                    Comment("/// </summary>"));
             var unit = CompilationUnit()
                 .WithUsings(List(Usings.Select(name => UsingDirective(ParseName(name)))))
                 .WithMembers(SingletonList<MemberDeclarationSyntax>(NamespaceDeclaration(ParseName(Namespace)).WithMembers(SingletonList<MemberDeclarationSyntax>(type))))
@@ -114,7 +126,7 @@ namespace Tman.Generator
             return flags.Count == 0 ? Literal(0) : flags.Skip(1).Aggregate(flags[0], (left, right) => BinaryExpression(SyntaxKind.BitwiseOrExpression, left, right));
         }
 
-        private static ExpressionSyntax Waypoint(int? kind) => Member("Waypoint", Waypoints.FirstOrDefault(waypoint => waypoint.Kind == kind).Name ?? "None");
+        private static ExpressionSyntax Waypoint(int? kind) => Member("Waypoint", WaypointKinds.CatalogNames.FirstOrDefault(waypoint => waypoint.Kind == kind).Name ?? "None");
 
         private static MemberDeclarationSyntax IdDictionary(string type, IEnumerable<(string Id, string Identifier)> entries) =>
             ReadOnlyDictionary("ById", "string", type, entries.Select(entry => (Key: (ExpressionSyntax)Literal(entry.Id), Value: Name(entry.Identifier))));

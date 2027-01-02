@@ -1,17 +1,14 @@
-using System.Collections.Generic;
-using Tman.Core.Alterations.Steps.Waypoints;
 using Tman.Core.Catalog;
 
 namespace Tman.Core.Alterations.Effects
 {
-    internal sealed class SlowMotion : StandardAlteration
+    /// <summary>
+    /// Alteration that places slow-motion gates at the start and checkpoints.
+    /// </summary>
+    internal sealed class SlowMotion : GateAlteration
     {
         protected override string DisplayName => "SlowMotion";
 
-        protected override IEnumerable<Alteration> Steps =>
-        [
-            new StartEffect(Blocks.GateSpecialSlowMotion, new(0,0,0)),
-            new CheckpointEffect(Blocks.GateSpecialSlowMotion, new(0, 0, 0))
-        ];
+        protected override Block Gate => Blocks.GateSpecialSlowMotion;
     }
 }

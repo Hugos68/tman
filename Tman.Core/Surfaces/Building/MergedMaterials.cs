@@ -3,6 +3,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Deduplicates and merges material lists from merged prefab parts.
+    /// </summary>
     internal sealed class MergedMaterials
     {
         private const int UserInstanceVersion = 11;

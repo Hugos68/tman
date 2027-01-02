@@ -9,11 +9,12 @@ using Tman.Paks;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Measures an item's bounding box by walking its referenced game files.
+    /// </summary>
     internal sealed class SizeWalk(PakStore store)
     {
-        private float lx = float.PositiveInfinity, ly = float.PositiveInfinity, lz = float.PositiveInfinity;
-        private float hx = float.NegativeInfinity, hy = float.NegativeInfinity, hz = float.NegativeInfinity;
-        private bool any;
+        private readonly Bounds bounds = new();
         private int depth;
 
         private static readonly string[] Followed = [".PREFAB.GBX", ".STATICOBJECT.GBX", ".DYNAOBJECT.GBX", ".MESH.GBX", ".SOLID2MODEL.GBX", ".SHAPE.GBX", ".HITSHAPE.GBX", ".SOLID.GBX"];
@@ -22,15 +23,10 @@ namespace Tman.Generator
         {
             var walk = new SizeWalk(store);
             walk.File(logical, Xform.Identity);
-            return walk.any ? new Vec3(walk.hx - walk.lx, walk.hy - walk.ly, walk.hz - walk.lz) : null;
+            return walk.bounds.Size;
         }
 
-        private void Point(Vec3 p)
-        {
-            lx = MathF.Min(lx, p.X); ly = MathF.Min(ly, p.Y); lz = MathF.Min(lz, p.Z);
-            hx = MathF.Max(hx, p.X); hy = MathF.Max(hy, p.Y); hz = MathF.Max(hz, p.Z);
-            any = true;
-        }
+        private void Point(Vec3 p) => bounds.Point(p);
 
         private void File(string logical, Xform at)
         {
@@ -48,6 +44,9 @@ namespace Tman.Generator
             depth--;
         }
 
+        /// <summary>
+        /// Pak file and ancestor reference tracking the source of a measured vertex.
+        /// </summary>
         private readonly record struct Owner(string Logical, int Ancestor);
 
         private void Slot(object? node, GbxRefTableFile? file, Owner owner, Xform at)

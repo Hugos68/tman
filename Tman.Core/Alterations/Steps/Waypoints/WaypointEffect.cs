@@ -7,6 +7,9 @@ using Tman.Core.Maps.Geometry;
 
 namespace Tman.Core.Alterations.Steps.Waypoints
 {
+    /// <summary>
+    /// Base step that places effect gates at starts or checkpoints.
+    /// </summary>
     internal abstract class WaypointEffect(Block gate, Vec3 offset) : Alteration
     {
         protected abstract Waypoint Waypoint { get; }

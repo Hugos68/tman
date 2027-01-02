@@ -3,6 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Tman.Gui
 {
+    /// <summary>
+    /// Scrollable log view that displays information, warning and error lines.
+    /// </summary>
     internal sealed class LogPane(Action<string> write) : ILoggerProvider
     {
         public ILogger CreateLogger(string categoryName) => new PaneLogger(categoryName, write);
@@ -11,6 +14,9 @@ namespace Tman.Gui
         {
         }
 
+        /// <summary>
+        /// Microsoft.Extensions.Logging provider that writes formatted lines into the log pane.
+        /// </summary>
         private sealed class PaneLogger(string category, Action<string> write) : ILogger
         {
             private const string Separator = " ";

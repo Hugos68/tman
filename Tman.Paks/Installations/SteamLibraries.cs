@@ -8,6 +8,9 @@ using Microsoft.Win32;
 
 namespace Tman.Paks.Installations
 {
+    /// <summary>
+    /// Finds Steam library folders that may contain Trackmania.
+    /// </summary>
     internal static class SteamLibraries
     {
         private const string SteamKey = @"Software\Valve\Steam";

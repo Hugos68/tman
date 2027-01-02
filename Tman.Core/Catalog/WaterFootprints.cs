@@ -4,6 +4,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Table of subcells covered by deep water for each vista shore tile variant.
+    /// </summary>
     internal static class WaterFootprints
     {
         private const uint FlagsMask = 0x0FE01FFF;

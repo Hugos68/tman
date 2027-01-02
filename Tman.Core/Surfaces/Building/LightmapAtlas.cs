@@ -6,6 +6,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Repacks and scales UV lightmap islands of merged visuals into a single atlas.
+    /// </summary>
     internal static class LightmapAtlas
     {
         private const float Margin = 0.002f;
@@ -22,6 +25,9 @@ namespace Tman.Core.Surfaces.Building
 
         private static int LightmapSet(CPlugVisual3D visual) => visual.VertexStreams![0].UVs!.Keys.Max();
 
+        /// <summary>
+        /// A connected UV island with its source visuals and bounding rectangle.
+        /// </summary>
         private sealed record Island(IReadOnlyList<CPlugVisual3D> Visuals, Vec2 Min, Vec2 Max, float Width, float Height)
         {
             public Vec2 Origin { get; set; }
@@ -29,6 +35,9 @@ namespace Tman.Core.Surfaces.Building
             public float Scale { get; set; }
         }
 
+        /// <summary>
+        /// Resulting UV bounds and meters-per-UV scale of a repacked lightmap atlas.
+        /// </summary>
         public sealed record Layout(Vec2 Min, Vec2 Max, float MetersPerUv);
 
         public static Layout? Repack(IReadOnlyList<IReadOnlyList<CPlugVisual3D>> parts)

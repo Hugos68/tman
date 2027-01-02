@@ -7,6 +7,9 @@ using Tman.Core.Surfaces;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that replaces the vista terrain with an invisible collidable equivalent.
+    /// </summary>
     internal sealed class TerrainMadeInvisible(Surface surface) : Alteration
     {
         protected override void Run(Map map, AlterationContext context)

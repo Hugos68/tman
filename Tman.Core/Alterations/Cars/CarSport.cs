@@ -4,6 +4,9 @@ using Tman.Core.Catalog;
 
 namespace Tman.Core.Alterations.Cars
 {
+    /// <summary>
+    /// Alteration that makes the map drive with the Sport (Stadium) car.
+    /// </summary>
     internal sealed class CarSport : StandardAlteration
     {
         protected override string DisplayName => "Sport Car";

@@ -3,6 +3,9 @@ using System.Linq;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Merges and limits level-of-detail meshes of a surface block.
+    /// </summary>
     internal static class LodLevels
     {
         private const int MaximumDistances = 3;

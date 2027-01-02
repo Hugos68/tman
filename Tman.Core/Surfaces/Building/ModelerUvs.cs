@@ -6,6 +6,9 @@ using GBX.NET.Engines.Plug;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Computes the UV layout used by the game's modeler items.
+    /// </summary>
     internal static class ModelerUvs
     {
         private const int TextureSet = 0;

@@ -3,6 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Serves built surface blocks from a cache, building missing ones under a lock.
+    /// </summary>
     internal sealed class CachedSurfaceBlocks(IBlockCache cache, SurfaceBlockBuilder builder, ILogger<CachedSurfaceBlocks> logger) : ISurfaceBlocks
     {
         private readonly Lock building = new();

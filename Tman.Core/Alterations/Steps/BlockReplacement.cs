@@ -8,6 +8,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Rule describing which block replaces a matched placement and how it is rotated.
+    /// </summary>
     internal abstract class BlockReplacement<TModel>(Func<Block, TModel?> replacement) : Alteration where TModel : class
     {
         protected sealed override void Run(Map map, AlterationContext context)

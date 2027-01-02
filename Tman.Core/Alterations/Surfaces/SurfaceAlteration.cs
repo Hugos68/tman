@@ -7,6 +7,9 @@ using Tman.Core.Surfaces;
 
 namespace Tman.Core.Alterations.Surfaces
 {
+    /// <summary>
+    /// Base class of the surface alterations: replaces roads and platforms with built surface blocks.
+    /// </summary>
     internal abstract class SurfaceAlteration : StandardAlteration
     {
         protected abstract Surface Surface { get; }

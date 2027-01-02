@@ -11,6 +11,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Merges prefab geometry into one static object and dresses its deck slots for a surface.
+    /// </summary>
     internal sealed class SurfaceBlockMesh(PartGeometry geometry, GameMaterials gameMaterials)
     {
         private const string PlaceholderMaterial = @"Stadium\Media\Material\TechnicsTrims";
@@ -50,33 +53,7 @@ namespace Tman.Core.Surfaces.Building
                 var partSolid = geometry.Solid(part);
                 var partShape = geometry.Shape(part);
                 var links = geometry.MaterialLinks(part, partSolid, partShape);
-                var materialMap = new int[links.Length];
-                var overlayMap = new int?[links.Length];
-                var partModelerLookSlots = new bool[links.Length];
-                var hasCollision = geometry.CollisionMesh(part) is not null;
-                for (var slot = 0; slot < links.Length; slot++)
-                {
-                    var gameplayCollision = GameMaterials.IsGameplayCollision(links[slot]);
-                    var drivable = Drivable(links[slot], dressing);
-                    var deck = family is { } deckFamily
-                        ? deckFamily.IsDeck(links[slot])
-                        : hasCollision
-                            ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, drivable)
-                            : SurfaceRules.ShouldSurfaceVisualOnlyMaterial(block, surface, links[slot]);
-                    var overlay = family?.DeckOverlay(links[slot]);
-                    var border = DeckFamily.IsOpenBorder(links[slot]);
-                    var link = deck || overlay is not null ? texture : border ? OpenBorder(texture) : dressing.Dress(links[slot]);
-                    var (physics, gameplay) = gameplayCollision ? (target.Physics, dressing.StripGameplay(links[slot])) : gameMaterials.SurfaceOf(link);
-                    materialMap[slot] = deck || overlay is not null ? merged.IndexOf(link, target.Physics, gameplay, target.Look)
-                        : border ? merged.IndexOf(link, target.Physics, gameplay, string.Equals(link, texture, StringComparison.OrdinalIgnoreCase) ? target.Look : null)
-                        : merged.IndexOf(link, physics, gameplay);
-                    partModelerLookSlots[slot] = target.Look is not null &&
-                        (deck || overlay is not null || border && string.Equals(link, texture, StringComparison.OrdinalIgnoreCase));
-                    if (overlay is not null && dressing.OverlayTwin(overlay) is { } twin)
-                    {
-                        overlayMap[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
-                    }
-                }
+                var mapping = MapSlots(links, target, texture, family, block, surface, dressing, geometry.CollisionMesh(part) is not null, merged);
                 var visualBase = visuals.Count;
                 var partVisuals = new List<CPlugVisual3D>();
                 foreach (var visual in partSolid.Visuals ?? [])
@@ -94,19 +71,19 @@ namespace Tman.Core.Surfaces.Building
                         // Only seen beyond the farthest distance that was kept.
                         continue;
                     }
-                    if (partModelerLookSlots[geom.MaterialIndex])
+                    if (mapping.ModelerLook[geom.MaterialIndex])
                     {
                         modelerLookVisuals.Add(geom.VisualIndex + visualBase);
                     }
                     geoms.Add(new CPlugSolid2Model.ShadedGeom
                     {
                         VisualIndex = geom.VisualIndex + visualBase,
-                        MaterialIndex = materialMap[geom.MaterialIndex],
+                        MaterialIndex = mapping.Materials[geom.MaterialIndex],
                         U01 = geom.U01,
                         LodMask = lodMask,
                         U02 = geom.U02
                     });
-                    if (overlayMap[geom.MaterialIndex] is { } overlayIndex)
+                    if (mapping.Overlays[geom.MaterialIndex] is { } overlayIndex)
                     {
                         var decal = DecalCopy(partVisuals[geom.VisualIndex]);
                         visuals.Add(decal);
@@ -204,6 +181,63 @@ namespace Tman.Core.Surfaces.Building
             model.Mesh = solid;
             return model;
         }
+
+        private SlotMapping MapSlots(
+            string[] links,
+            SurfaceTarget target,
+            string texture,
+            DeckFamily? family,
+            Block block,
+            Surface surface,
+            MaterialDressing dressing,
+            bool hasCollision,
+            MergedMaterials merged)
+        {
+            var materials = new int[links.Length];
+            var overlays = new int?[links.Length];
+            var modelerLook = new bool[links.Length];
+            for (var slot = 0; slot < links.Length; slot++)
+            {
+                var original = links[slot];
+                var gameplayCollision = GameMaterials.IsGameplayCollision(original);
+                var deck = family is { } deckFamily
+                    ? deckFamily.IsDeck(original)
+                    : hasCollision
+                        ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, Drivable(original, dressing))
+                        : SurfaceRules.ShouldSurfaceVisualOnlyMaterial(block, surface, original);
+                var overlay = family?.DeckOverlay(original);
+                var border = DeckFamily.IsOpenBorder(original);
+                var surfaced = deck || overlay is not null;
+                var link = surfaced ? texture : border ? OpenBorder(texture) : dressing.Dress(original);
+                var (physics, gameplay) = gameplayCollision
+                    ? (target.Physics, dressing.StripGameplay(original))
+                    : gameMaterials.SurfaceOf(link);
+                var textureBorder = border && string.Equals(link, texture, StringComparison.OrdinalIgnoreCase);
+                if (surfaced)
+                {
+                    materials[slot] = merged.IndexOf(link, target.Physics, gameplay, target.Look);
+                }
+                else if (border)
+                {
+                    materials[slot] = merged.IndexOf(link, target.Physics, gameplay, textureBorder ? target.Look : null);
+                }
+                else
+                {
+                    materials[slot] = merged.IndexOf(link, physics, gameplay);
+                }
+                modelerLook[slot] = target.Look is not null && (surfaced || textureBorder);
+                if (overlay is not null && dressing.OverlayTwin(overlay) is { } twin)
+                {
+                    overlays[slot] = merged.IndexOf(twin, CPlugSurface.MaterialId.NotCollidable, CPlugSurface.GameplayId.None);
+                }
+            }
+            return new SlotMapping(materials, overlays, modelerLook);
+        }
+
+        /// <summary>
+        /// Material and overlay indices plus modeler-look flags for every material slot of one part.
+        /// </summary>
+        private sealed record SlotMapping(int[] Materials, int?[] Overlays, bool[] ModelerLook);
 
         private bool Drivable(string link, MaterialDressing dressing) =>
             !GameMaterials.IsGameplayCollision(link)
@@ -451,30 +485,35 @@ namespace Tman.Core.Surfaces.Building
             return new DressedSlot(physics, gameplay);
         }
 
+        /// <summary>
+        /// Physics and gameplay ids assigned to a material slot.
+        /// </summary>
         private sealed record DressedSlot(CPlugSurface.MaterialId? Physics, CPlugSurface.GameplayId? Gameplay);
 
         private SlotTreatment[] ShapeSlots(PrefabParts.Part part, CPlugSurface shape, DeckFamily? family, SurfaceTarget target, MaterialDressing dressing) =>
-            [.. shape.Materials!.Select(material =>
+            [.. shape.Materials!.Select(material => ShapeSlot(part, material, family, target, dressing))];
+
+        private SlotTreatment ShapeSlot(PrefabParts.Part part, CPlugSurface.SurfMaterial material, DeckFamily? family, SurfaceTarget target, MaterialDressing dressing)
+        {
+            if (material.References.Material.File is not { } file)
             {
-                if (material.References.Material.File is { } file)
-                {
-                    var link = geometry.Link(part, file.FilePath);
-                    var gameplayCollision = GameMaterials.IsGameplayCollision(link);
-                    var physics = gameplayCollision ? CPlugSurface.MaterialId.NotCollidable : gameMaterials.PhysicsOf(dressing.Dress(link));
-                    var drivable = !gameplayCollision && physics != CPlugSurface.MaterialId.NotCollidable;
-                    return family is null
-                        ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, drivable)
-                            ? new SlotTreatment(true, target.Physics, gameplayCollision ? dressing.StripGameplay(link) : null)
-                            : new SlotTreatment(false, physics, null)
-                        : gameplayCollision ? new SlotTreatment(true, target.Physics, dressing.StripGameplay(link))
-                        : family.IsDeck(link) || family.DeckOverlay(link) is not null || DeckFamily.IsOpenBorder(link) ? new SlotTreatment(true, target.Physics, null)
-                        : new SlotTreatment(false, physics, null);
-                }
-                var materialPhysics = material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt;
-                return family is null && SurfaceRules.ShouldSurfaceItem(true, false, materialPhysics != CPlugSurface.MaterialId.NotCollidable)
+                var physics = material.Material?.SurfaceId ?? material.SurfaceId ?? CPlugSurface.MaterialId.Asphalt;
+                var surfaced = family is null && SurfaceRules.ShouldSurfaceItem(true, false, physics != CPlugSurface.MaterialId.NotCollidable);
+                return surfaced
                     ? new SlotTreatment(true, target.Physics, null)
-                    : new SlotTreatment(false, materialPhysics, null);
-            })];
+                    : new SlotTreatment(false, physics, null);
+            }
+            var link = geometry.Link(part, file.FilePath);
+            var gameplayCollision = GameMaterials.IsGameplayCollision(link);
+            var physicsOfLink = gameplayCollision ? CPlugSurface.MaterialId.NotCollidable : gameMaterials.PhysicsOf(dressing.Dress(link));
+            var isDeck = family is not null && (family.IsDeck(link) || family.DeckOverlay(link) is not null || DeckFamily.IsOpenBorder(link));
+            var surfacedLink = family is null
+                ? SurfaceRules.ShouldSurfaceItem(true, gameplayCollision, !gameplayCollision && physicsOfLink != CPlugSurface.MaterialId.NotCollidable)
+                : gameplayCollision || isDeck;
+            return surfacedLink
+                ? new SlotTreatment(true, target.Physics, gameplayCollision ? dressing.StripGameplay(link) : null)
+                : new SlotTreatment(false, physicsOfLink, null);
+        }
 
         private static CPlugSolid2Model.PreLightGen PreLight(CPlugSolid2Model.PreLightGen source, float metersPerUv, LightmapAtlas.Layout layout) => new()
         {

@@ -1,9 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GBX.NET;
 using Microsoft.Extensions.Logging;
 using Tman.Core.Alterations.Steps;
-using Tman.Core.Alterations.Steps.Waypoints;
 using Tman.Core.Catalog;
 using Tman.Core.Maps;
 using Tman.Core.Maps.Geometry;
@@ -11,14 +11,15 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Finishes
 {
-    internal sealed class FloorFinish : StandardAlteration
+    /// <summary>
+    /// Alteration that makes the map's grass or open water the finish.
+    /// </summary>
+    internal sealed class FloorFinish : FinishAlteration
     {
         protected override string DisplayName => "Floor Finish";
 
-        protected override IEnumerable<Alteration> Steps =>
+        protected override IEnumerable<Alteration> ExtraSteps =>
         [
-            new PlacementsRemoved(placement => placement.IsFinish),
-            new CheckpointsCleaned(),
             new ConditionalAlteration(
                 map => map.Collection == Collections.Stadium,
                 new RelativelyPlacedItems(new Dictionary<Selector, Item>
@@ -46,20 +47,32 @@ namespace Tman.Core.Alterations.Finishes
                         [Blocks.TrackWallDeadendRoundPillar.Variant(64)] = Custom.FloorFinishTrackWallDeadendRoundPillarV64,
                         [Blocks.TrackWallStraightPillar] = Custom.FloorFinishTrackWallStraightPillar,
                     },
-                    placement => !placement.IsFree && placement.IsGround))
+                    static placement => !placement.IsFree && placement.IsGround))
         ];
+
+        // Water heights relative to the map's ground row; the finish slab spans from bottom to top.
+        private const float ShoreWaterBottom = -13.6f;
+
+        private const float ShoreWaterTop = -3.7f;
+
+        private const float SeaBottom = -10.1f;
+
+        private const float SeaTop = 5.1f;
+
+        private const float FinishSlabThickness = 0.3f;
+
+        // The finish plane extends beyond the playable grid so driving or swimming off the edge still finishes.
+        private const int WaterFrameRings = 16;
+
+        private const string LargeStadiumDecorationPrefix = "48x48";
 
         private static readonly Dictionary<Collections, (Block[] Tiles, float Bottom, float Top)> OpenWater = new()
         {
-            [Collections.RedIsland] = ([Blocks.Water], -13.6f, -3.7f),
-            [Collections.WhiteShore] = ([Blocks.Water], -13.6f, -3.7f),
-            [Collections.BlueBay] = ([Blocks.Sea], -10.1f, 5.1f),
-            [Collections.GreenCoast] = ([Blocks.Lake], -13.6f, -3.7f),
+            [Collections.RedIsland] = ([Blocks.Water], ShoreWaterBottom, ShoreWaterTop),
+            [Collections.WhiteShore] = ([Blocks.Water], ShoreWaterBottom, ShoreWaterTop),
+            [Collections.BlueBay] = ([Blocks.Sea], SeaBottom, SeaTop),
+            [Collections.GreenCoast] = ([Blocks.Lake], ShoreWaterBottom, ShoreWaterTop),
         };
-
-        private const float Thickness = 0.3f;
-
-        private const int Ring = 16;
 
         protected override void Run(Map map, AlterationContext context)
         {
@@ -74,7 +87,7 @@ namespace Tman.Core.Alterations.Finishes
             }
             FinishPlane.Place(map, context, $"FinishFloor_{map.Uid}.Item.Gbx", boxes, collection == Collections.Stadium);
             context.Logger.LogInformation("Finish plane over {Count} floor boxes", boxes.Count);
-            if (collection == Collections.Stadium && map.Decoration.StartsWith("48x48"))
+            if (collection == Collections.Stadium && map.Decoration.StartsWith(LargeStadiumDecorationPrefix, StringComparison.Ordinal))
             {
                 context.Embed(map, Custom.FinishStadiumPenaltyGrass);
                 map.Place(Custom.FinishStadiumPenaltyGrass, new Vec3(0, GrassLevel(map), 0));
@@ -94,7 +107,7 @@ namespace Tman.Core.Alterations.Finishes
             boxes.AddRange(Boxes.OfCells(subcells, MapConstants.SubcellSize, water.Bottom, water.Top));
             var width = map.Size.X * MapConstants.CellSize;
             var depth = map.Size.Z * MapConstants.CellSize;
-            var margin = Ring * MapConstants.CellSize;
+            var margin = WaterFrameRings * MapConstants.CellSize;
             boxes.Add(new Box(-margin, width + margin, -margin, 0, water.Bottom, water.Top));
             boxes.Add(new Box(-margin, width + margin, depth, depth + margin, water.Bottom, water.Top));
             boxes.Add(new Box(-margin, 0, 0, depth, water.Bottom, water.Top));
@@ -114,7 +127,7 @@ namespace Tman.Core.Alterations.Finishes
                 .SelectMany(block => block.Cells())
                 .ToHashSet();
             var level = GrassLevel(map);
-            return Boxes.OfCells(grass.Where(cell => !hidden.Contains(cell)), MapConstants.CellSize, level, level + Thickness);
+            return Boxes.OfCells(grass.Where(cell => !hidden.Contains(cell)), MapConstants.CellSize, level, level + FinishSlabThickness);
         }
 
         private static float GrassLevel(Map map) =>

@@ -8,6 +8,9 @@ using Tman.Core.Maps.Placements;
 
 namespace Tman.Core.Alterations.Other
 {
+    /// <summary>
+    /// Alteration that slightly perturbs the position and rotation of every block and item.
+    /// </summary>
     internal sealed class Jitter : StandardAlteration
     {
         private const float Shift = 0.25f;

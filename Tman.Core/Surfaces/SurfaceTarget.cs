@@ -5,6 +5,9 @@ using Tman.Core.Catalog;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// The materials and textures a surface applies to road-like and platform-like decks.
+    /// </summary>
     internal sealed record SurfaceTarget(CPlugSurface.MaterialId Physics, Func<Block, string> Texture, ModelerLook? Look)
     {
         private const string Materials = @"Stadium\Media\Material\";

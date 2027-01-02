@@ -1,5 +1,8 @@
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Catalog record describing a game block's size, footprint, collections, waypoint kind and variants.
+    /// </summary>
     internal sealed record Block(string Id, int SizeX, int SizeZ, int[][]? Cells, Collections Collections, Waypoint Waypoint, bool Ground, bool Air, int Variants)
     {
         public Block? Plain => Blocks.PlainOf.TryGetValue(Id, out var plain) ? plain.Block : null;

@@ -1,5 +1,8 @@
 namespace Tman.Core.Catalog
 {
+    /// <summary>
+    /// Bit flags and variant constants carried by a game block's variant value.
+    /// </summary>
     internal static class BlockFlags
     {
         public const int BaseVariantMask = 0x3F;

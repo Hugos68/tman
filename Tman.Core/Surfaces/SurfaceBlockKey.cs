@@ -1,5 +1,8 @@
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// Computes the game's ground/air and additional-variant key for a custom block.
+    /// </summary>
     internal static class SurfaceBlockKey
     {
         public const int Ground = 0;

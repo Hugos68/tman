@@ -3,6 +3,9 @@ using GBX.NET;
 
 namespace Tman.Core.Surfaces
 {
+    /// <summary>
+    /// The target driving surface (asphalt, dirt, ice, grass, plastic, wood, metal, magnetic metal, tarmac).
+    /// </summary>
     internal sealed record Surface(string Name, string PlatformFamily, DifficultyColor? Color = null)
     {
         public static readonly Surface Road = new("Road", "Tech");

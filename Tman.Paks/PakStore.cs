@@ -10,6 +10,9 @@ using GBX.NET.PAK;
 
 namespace Tman.Paks
 {
+    /// <summary>
+    /// Opens files from a set of game pak archives in a directory.
+    /// </summary>
     public sealed class PakStore : IPakStore, IDisposable
     {
         public const string Extension = ".pak";

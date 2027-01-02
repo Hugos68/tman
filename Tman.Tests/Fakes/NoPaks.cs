@@ -5,6 +5,9 @@ using Tman.Paks;
 
 namespace Tman.Tests.Fakes
 {
+    /// <summary>
+    /// Fake pak store with no files for alterations that do not need the game's paks.
+    /// </summary>
     internal sealed class NoPaks : IPakStore
     {
         public string Directory => throw Touched();

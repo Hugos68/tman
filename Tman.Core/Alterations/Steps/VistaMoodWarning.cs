@@ -4,6 +4,9 @@ using Tman.Core.Maps;
 
 namespace Tman.Core.Alterations.Steps
 {
+    /// <summary>
+    /// Step that warns when a vista map contains embedded custom blocks.
+    /// </summary>
     internal sealed class VistaMoodWarning : Alteration
     {
         protected override void Run(Map map, AlterationContext context)

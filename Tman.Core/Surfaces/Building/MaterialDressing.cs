@@ -8,6 +8,9 @@ using Tman.Paks;
 
 namespace Tman.Core.Surfaces.Building
 {
+    /// <summary>
+    /// Applies the game's material and gameplay ids to a surface block's slots.
+    /// </summary>
     internal sealed class MaterialDressing(IPakStore paks, GameMaterials materials, Collections collection, IReadOnlyList<string> modifierFolders)
     {
         private const string TerrainModifierExtension = ".TerrainModifier.Gbx";

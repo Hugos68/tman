@@ -2,6 +2,9 @@ using System.Collections.Generic;
 
 namespace Tman.Generator
 {
+    /// <summary>
+    /// Table pairing checkpoint blocks with the plain blocks they were built from.
+    /// </summary>
     internal static class CheckpointTwins
     {
         public static readonly IReadOnlyList<(string Checkpoint, string Plain)> Twins =
